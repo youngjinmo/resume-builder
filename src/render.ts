@@ -132,6 +132,12 @@ function getLayoutClass(theme: ThemeName): string {
   if (theme === "studio") {
     return "resume-layout--studio";
   }
+  if (theme === "editorial") {
+    return "resume-layout--editorial";
+  }
+  if (theme === "prism") {
+    return "resume-layout--prism";
+  }
   return "resume-layout--executive";
 }
 

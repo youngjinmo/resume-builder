@@ -1,4 +1,4 @@
-export type ThemeName = 'minimal' | 'executive' | 'studio';
+export type ThemeName = 'minimal' | 'executive' | 'studio' | 'editorial' | 'prism';
 
 export type Locale = 'ko' | 'en';
 

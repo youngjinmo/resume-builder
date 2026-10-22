@@ -41,9 +41,9 @@ describe('buildResume', () => {
     });
   });
 
-  it('주어진 세 가지 테마를 각각 빌드하면 선택한 테마가 결과 페이지에 반영된다', async () => {
+  it('주어진 다섯 가지 테마를 각각 빌드하면 선택한 테마와 레이아웃 클래스가 결과에 반영된다', async () => {
     await withTempDirectory(async (directory) => {
-      for (const theme of ['minimal', 'executive', 'studio']) {
+      for (const theme of ['minimal', 'executive', 'studio', 'editorial', 'prism']) {
         const configPath = await writeConfig(
           directory,
           baseConfig({ theme }),
@@ -55,7 +55,9 @@ describe('buildResume', () => {
         const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
         const css = await readFile(path.join(outputDirectory, 'styles.css'), 'utf8');
         assert.match(html, new RegExp(`data-theme=["']${theme}["']`));
+        assert.ok(html.includes(`resume-layout--${theme}`));
         assert.ok(css.length > 0, `${theme} 테마 CSS가 생성되어야 함`);
+        assert.ok(css.includes(`.resume-layout--${theme}`), `${theme} 테마 레이아웃 CSS가 포함되어야 함`);
       }
     });
   });

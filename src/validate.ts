@@ -137,7 +137,13 @@ function parseTheme(value: unknown): ThemeName {
   if (value === 'studio') {
     return value;
   }
-  fail('theme', 'minimal, executive, studio 중 하나여야 합니다.');
+  if (value === 'editorial') {
+    return value;
+  }
+  if (value === 'prism') {
+    return value;
+  }
+  fail('theme', 'minimal, executive, studio, editorial, prism 중 하나여야 합니다.');
 }
 
 function parseLocale(value: unknown): Locale {

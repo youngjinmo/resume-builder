@@ -71,15 +71,19 @@ describe('renderResume', () => {
     }
   });
 
-  it('주어진 세 가지 테마를 스타일 함수에 전달하면 각 테마의 CSS를 반환한다', () => {
-    const styles = ['minimal', 'executive', 'studio'].map((theme) => themeStyles(theme));
+  it('주어진 다섯 가지 테마를 스타일 함수에 전달하면 각 테마 클래스가 포함된 서로 다른 CSS를 반환한다', () => {
+    const themes = ['minimal', 'executive', 'studio', 'editorial', 'prism'];
+    const styles = themes.map((theme) => themeStyles(theme));
 
     assert.ok(styles.every((css) => css.length > 0));
-    assert.equal(new Set(styles).size, 3);
+    assert.equal(new Set(styles).size, 5);
+    for (const [index, theme] of themes.entries()) {
+      assert.ok(styles[index].includes(`.resume-layout--${theme}`));
+    }
   });
 
-  it('주어진 각 테마의 이력서를 렌더링하면 선택한 테마를 HTML에 반영한다', () => {
-    for (const theme of ['minimal', 'executive', 'studio']) {
+  it('주어진 각 테마의 이력서를 렌더링하면 선택한 테마와 레이아웃 클래스를 HTML에 반영한다', () => {
+    for (const theme of ['minimal', 'executive', 'studio', 'editorial', 'prism']) {
       const html = renderResume(
         validateResume({
           theme,
@@ -88,6 +92,7 @@ describe('renderResume', () => {
       );
 
       assert.match(html, new RegExp(`data-theme=["']${theme}["']`));
+      assert.ok(html.includes(`resume-layout--${theme}`));
     }
   });
 

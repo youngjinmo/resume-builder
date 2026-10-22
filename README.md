@@ -31,8 +31,22 @@ JSON의 `theme`를 변경한 뒤 다시 빌드하세요.
 | `minimal` | 흰 배경, 차콜 텍스트, 넓은 여백의 단일 열 |
 | `executive` | 네이비 사이드바와 본문을 분리한 두 열 |
 | `studio` | 밝은 회색, 청록색 포인트, 경력 타임라인과 프로젝트 카드 |
+| `editorial` | 따뜻한 종이색과 구리색 포인트, 세리프 이름, 여백 있는 편집형 섹션 |
+| `prism` | 짙은 잉크색 헤더와 청록색 포인트, 기하학 장식과 밝은 본문 패널 |
 
-모든 테마는 작은 화면에서 단일 열로 표시됩니다. 시스템 글꼴을 사용하며 PDF 생성과 인쇄 전용 스타일은 포함하지 않습니다.
+예를 들어 `resume.json`의 테마를 다음처럼 선택합니다. `editorial`을 사용하려면 `prism`을 `editorial`로 바꾸세요.
+
+```json
+{
+  "theme": "prism",
+  "profile": {
+    "name": "홍길동",
+    "headline": "Product Designer"
+  }
+}
+```
+
+모든 테마는 작은 화면에서 단일 열로 표시됩니다. 시스템 글꼴을 사용합니다. `editorial`과 `prism`에는 기본적인 인쇄용 색상·단일 열 스타일이 포함되며, PDF 생성 기능은 제공하지 않습니다.
 
 ## 설정
 
@@ -98,4 +112,4 @@ npm run typecheck
 npm test
 ```
 
-`src/validate.ts`는 입력 검증, `src/render.ts`는 페이지 렌더링, `src/build.ts`는 파일 생성, `src/cli.ts`는 명령어 처리를 담당합니다. `theme/`에는 공통 스타일과 `minimal.ts`, `executive.ts`, `studio.ts` 테마 스타일이 각각 분리되어 있습니다. `.build/`는 TypeScript 컴파일 결과이고 `dist/`는 배포할 사이트입니다.
+`src/validate.ts`는 입력 검증, `src/render.ts`는 페이지 렌더링, `src/build.ts`는 파일 생성, `src/cli.ts`는 명령어 처리를 담당합니다. `theme/`에는 공통 스타일과 테마별 스타일이 분리되어 있습니다. `minimal.ts`는 기본 단일 열, `executive.ts`는 사이드바, `studio.ts`는 타임라인, `editorial.ts`는 종이색 편집형 레이아웃, `prism.ts`는 어두운 헤더와 밝은 패널 레이아웃을 정의합니다. `.build/`는 TypeScript 컴파일 결과이고 `dist/`는 배포할 사이트입니다.
