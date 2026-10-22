@@ -41,9 +41,9 @@ describe('buildResume', () => {
     });
   });
 
-  it('주어진 다섯 가지 테마를 각각 빌드하면 선택한 테마와 레이아웃 클래스가 결과에 반영된다', async () => {
+  it('주어진 여섯 가지 테마를 각각 빌드하면 선택한 테마와 레이아웃 클래스가 결과에 반영된다', async () => {
     await withTempDirectory(async (directory) => {
-      for (const theme of ['minimal', 'executive', 'studio', 'editorial', 'prism']) {
+      for (const theme of ['minimal', 'executive', 'studio', 'editorial', 'prism', 'github']) {
         const configPath = await writeConfig(
           directory,
           baseConfig({ theme }),

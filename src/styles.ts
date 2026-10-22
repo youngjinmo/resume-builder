@@ -1,6 +1,7 @@
 import type { ThemeName } from "./types.js";
 import { editorialStyles } from "../theme/editorial.js";
 import { executiveStyles } from "../theme/executive.js";
+import { githubStyles } from "../theme/github.js";
 import { minimalStyles } from "../theme/minimal.js";
 import { prismStyles } from "../theme/prism.js";
 import { sharedStyles } from "../theme/shared.js";
@@ -20,6 +21,9 @@ export function themeStyles(theme: ThemeName): string {
   }
   if (theme === "prism") {
     themeSpecificStyles = prismStyles;
+  }
+  if (theme === "github") {
+    themeSpecificStyles = githubStyles;
   }
 
   return `${sharedStyles}\n${themeSpecificStyles}`;

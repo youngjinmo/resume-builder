@@ -138,6 +138,9 @@ function getLayoutClass(theme: ThemeName): string {
   if (theme === "prism") {
     return "resume-layout--prism";
   }
+  if (theme === "github") {
+    return "resume-layout--github";
+  }
   return "resume-layout--executive";
 }
 

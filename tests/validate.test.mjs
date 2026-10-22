@@ -26,8 +26,8 @@ describe('validateResume', () => {
     assert.equal(resume.locale, 'en');
   });
 
-  it('주어진 editorial 또는 prism 테마를 설정하면 검증 결과에 유지한다', () => {
-    for (const theme of ['editorial', 'prism']) {
+  it('주어진 editorial, prism 또는 github 테마를 설정하면 검증 결과에 유지한다', () => {
+    for (const theme of ['editorial', 'prism', 'github']) {
       const resume = validateResume({
         theme,
         profile: { name: '홍길동', headline: '개발자' },

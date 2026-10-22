@@ -143,7 +143,10 @@ function parseTheme(value: unknown): ThemeName {
   if (value === 'prism') {
     return value;
   }
-  fail('theme', 'minimal, executive, studio, editorial, prism 중 하나여야 합니다.');
+  if (value === 'github') {
+    return value;
+  }
+  fail('theme', 'minimal, executive, studio, editorial, prism, github 중 하나여야 합니다.');
 }
 
 function parseLocale(value: unknown): Locale {
