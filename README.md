@@ -98,4 +98,4 @@ npm run typecheck
 npm test
 ```
 
-`src/validate.ts`는 입력 검증, `src/render.ts`는 페이지 렌더링, `src/build.ts`는 파일 생성, `src/cli.ts`는 명령어 처리를 담당합니다. `.build/`는 TypeScript 컴파일 결과이고 `dist/`는 배포할 사이트입니다.
+`src/validate.ts`는 입력 검증, `src/render.ts`는 페이지 렌더링, `src/build.ts`는 파일 생성, `src/cli.ts`는 명령어 처리를 담당합니다. `theme/`에는 공통 스타일과 `minimal.ts`, `executive.ts`, `studio.ts` 테마 스타일이 각각 분리되어 있습니다. `.build/`는 TypeScript 컴파일 결과이고 `dist/`는 배포할 사이트입니다.
