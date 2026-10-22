@@ -1,0 +1,14 @@
+{
+  "name": "resume-framework",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "compile": "tsc",
+    "build": "npm run compile && node .build/src/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run compile && node --test tests/*.test.mjs"
+  },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.0.0" }
+}

@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { validateResume } from '../.build/src/validate.js';
+
+describe('validateResume', () => {
+  it('주어진 필수 필드가 있는 설정에서 locale을 생략하면 기본 언어 ko를 적용한다', () => {
+    const input = {
+      theme: 'minimal',
+      profile: { name: '홍길동', headline: 'Backend Developer' },
+    };
+
+    const resume = validateResume(input);
+
+    assert.equal(resume.locale, 'ko');
+    assert.equal(resume.theme, 'minimal');
+    assert.equal(resume.profile.name, '홍길동');
+  });
+
+  it('주어진 지원 언어 en을 설정하면 검증 결과에 유지한다', () => {
+    const resume = validateResume({
+      theme: 'executive',
+      locale: 'en',
+      profile: { name: 'Alex Kim', headline: 'Software Engineer' },
+    });
+
+    assert.equal(resume.locale, 'en');
+  });
+
+  it('주어진 테마가 누락된 설정을 검증하면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({ profile: { name: '홍길동', headline: '개발자' } }),
+    );
+  });
+
+  it('주어진 지원하지 않는 테마를 설정하면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'colorful',
+        profile: { name: '홍길동', headline: '개발자' },
+      }),
+    );
+  });
+
+  it('주어진 프로필 이름이 없는 설정을 검증하면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({ theme: 'minimal', profile: { headline: '개발자' } }),
+    );
+  });
+
+  it('주어진 프로필 직무가 없는 설정을 검증하면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({ theme: 'minimal', profile: { name: '홍길동' } }),
+    );
+  });
+
+  it('주어진 지원하지 않는 locale을 설정하면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'minimal',
+        locale: 'ja',
+        profile: { name: '홍길동', headline: '개발자' },
+      }),
+    );
+  });
+
+  it('주어진 경력 시작일이 YYYY-MM 형식이 아니면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'minimal',
+        profile: { name: '홍길동', headline: '개발자' },
+        experience: [
+          {
+            company: 'Example',
+            role: 'Developer',
+            startDate: '2024/01',
+          },
+        ],
+      }),
+    );
+  });
+
+  it('주어진 경력 시작 월이 유효하지 않으면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'minimal',
+        profile: { name: '홍길동', headline: '개발자' },
+        experience: [
+          {
+            company: 'Example',
+            role: 'Developer',
+            startDate: '2024-13',
+          },
+        ],
+      }),
+    );
+  });
+
+  it('주어진 경력의 필수 회사명이 없으면 오류에 필드 경로를 포함한다', () => {
+    assert.throws(
+      () =>
+        validateResume({
+          theme: 'minimal',
+          profile: { name: '홍길동', headline: '개발자' },
+          experience: [{ role: 'Developer', startDate: '2024-01' }],
+        }),
+      /experience\[0\]\.company/,
+    );
+  });
+
+  it('주어진 projects 항목에서 필수 이름이 누락되면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'minimal',
+        profile: { name: '홍길동', headline: '개발자' },
+        projects: [{ role: 'Maintainer', startDate: '2024-01' }],
+      }),
+    );
+  });
+
+  it('주어진 skills 항목의 items가 배열이 아니면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'minimal',
+        profile: { name: '홍길동', headline: '개발자' },
+        skills: [{ category: 'Backend', items: 'Node.js' }],
+      }),
+    );
+  });
+
+  it('주어진 프로필 링크가 javascript URL이면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'minimal',
+        profile: {
+          name: '홍길동',
+          headline: '개발자',
+          links: [{ label: '프로필', url: 'javascript:alert(1)' }],
+        },
+      }),
+    );
+  });
+
+  it('주어진 인증 URL이 HTTP 또는 HTTPS가 아니면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'minimal',
+        profile: { name: '홍길동', headline: '개발자' },
+        certifications: [
+          { name: 'Example Certificate', issuer: 'Example', date: '2024-01', url: 'file:///tmp/cert' },
+        ],
+      }),
+    );
+  });
+});
