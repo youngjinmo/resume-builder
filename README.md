@@ -45,6 +45,8 @@ npm run build -- --config ./my-resume.json
 ### 개발
 
 ```sh
+npm run lint
+npm run lint:fix
 npm run typecheck
 npm test
 ```

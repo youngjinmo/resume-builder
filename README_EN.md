@@ -45,6 +45,8 @@ Set `theme` in `resume.json` to one of the names below and run `npm run build` a
 ## Development
 
 ```sh
+npm run lint
+npm run lint:fix
 npm run typecheck
 npm test
 ```

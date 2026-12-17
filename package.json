@@ -3,12 +3,21 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "compile": "tsc",
     "build": "npm run compile && node .build/src/cli.js",
     "typecheck": "tsc --noEmit",
-    "test": "npm run compile && node --test tests/*.test.mjs"
+    "test": "npm run compile && node --test tests/*.test.mjs",
+    "lint": "eslint resume.json",
+    "lint:fix": "eslint resume.json --fix"
   },
-  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.0.0" }
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsonc": "^2.21.1",
+    "typescript": "^5.0.0"
+  }
 }
