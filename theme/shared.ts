@@ -42,6 +42,13 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+.link-logo {
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.125em;
+}
+
 a:focus-visible,
 .skip-link:focus-visible {
   outline: 2px solid currentColor;

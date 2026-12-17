@@ -16,6 +16,7 @@ import type {
   ThemeName,
 } from "./types.js";
 import { themeStyles } from "./styles.js";
+import { renderLinkLogo } from "./link-logos.js";
 
 interface ResumeCopy {
   skipToContent: string;
@@ -221,7 +222,7 @@ function isValidEmail(value: string): boolean {
 }
 
 function renderProfileLink(link: ResumeLink): string {
-  return renderLink(link.label, link.url, "contact-link");
+  return renderLink(link.label, link.url, "contact-link", true);
 }
 
 function renderMainContent(resume: Resume, copy: ResumeCopy, isExecutive: boolean): string {
@@ -544,7 +545,7 @@ function renderResourceLinks(links: ResumeLink[] | undefined, className: string,
   if (links.length === 0) {
     return "";
   }
-  const content = links.map((link) => renderLink(link.label, link.url, "resource-link")).join("");
+  const content = links.map((link) => renderLink(link.label, link.url, "resource-link", true)).join("");
   return `<nav class="${className}" aria-label="${escapeHtml(copy.projectLinks)}">${content}</nav>`;
 }
 
@@ -555,12 +556,16 @@ function renderOptionalResourceTitle(title: string, url: string | undefined): st
   return renderLink(title, url, "resource-title");
 }
 
-function renderLink(label: string, url: string, className: string): string {
+function renderLink(label: string, url: string, className: string, showLogo = false): string {
   const safeUrl = getSafeUrl(url);
   if (!safeUrl) {
     return `<span class="${className}">${escapeHtml(label)}</span>`;
   }
-  return `<a class="${className}" href="${escapeHtml(safeUrl)}">${escapeHtml(label)}</a>`;
+  let logo = "";
+  if (showLogo) {
+    logo = renderLinkLogo(label);
+  }
+  return `<a class="${className}" href="${escapeHtml(safeUrl)}">${logo}${escapeHtml(label)}</a>`;
 }
 
 function getSafeUrl(value: string): string | undefined {

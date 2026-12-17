@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { buildResume } from '../.build/src/build.js';
+import { themeNames } from '../.build/src/types.js';
 
 async function withTempDirectory(run) {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'resume-framework-'));
@@ -26,6 +27,36 @@ const baseConfig = (overrides = {}) => ({
   ...overrides,
 });
 
+const brandLinks = [
+  ['GitHub', 'github'],
+  ['LinkedIn', 'linkedin'],
+  ['Youtube', 'YouTube'],
+  ['Pinterest', 'pinterest'],
+  ['Instagram', 'INSTAGRAM'],
+  ['X', 'x'],
+];
+
+function getAnchorForUrl(html, url) {
+  const escapedUrl = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const anchor = html.match(new RegExp(`<a\\b(?=[^>]*href="${escapedUrl}")[^>]*>([\\s\\S]*?)<\\/a>`));
+  assert.ok(anchor, `링크가 HTML에 포함되어야 함: ${url}`);
+  return anchor[1];
+}
+
+function getBrandLogoPath(content, label) {
+  const svg = content.match(/^\s*<svg\b([^>]*)>([\s\S]*?)<\/svg>([\s\S]*)$/);
+  assert.ok(svg, `${label} 링크는 라벨 왼쪽에 SVG를 표시해야 함`);
+  const [, attributes, markup, labelMarkup] = svg;
+  assert.match(attributes, /class="[^"]*\blink-logo\b[^"]*"/);
+  assert.match(attributes, /aria-hidden="true"/);
+  assert.match(attributes, /focusable="false"/);
+  assert.match(attributes, /fill="currentColor"/);
+  const logoPath = markup.match(/<path\b[^>]*\bd="([^"]+)"[^>]*>/);
+  assert.ok(logoPath, `${label} SVG에 로고 경로가 있어야 함`);
+  assert.equal(labelMarkup.replace(/<[^>]*>/g, '').trim(), label, `${label} 링크 라벨이 유지되어야 함`);
+  return logoPath[1];
+}
+
 describe('buildResume', () => {
   it('주어진 유효한 설정을 빌드하면 HTML과 CSS 파일을 출력한다', async () => {
     await withTempDirectory(async (directory) => {
@@ -43,7 +74,7 @@ describe('buildResume', () => {
 
   it('모든 테마를 각각 빌드하면 선택한 테마와 레이아웃 클래스가 결과에 반영된다', async () => {
     await withTempDirectory(async (directory) => {
-      for (const theme of ['minimal', 'executive', 'studio', 'editorial', 'prism', 'github', 'swiss', 'letterpress', 'ledger']) {
+      for (const theme of themeNames) {
         const configPath = await writeConfig(
           directory,
           baseConfig({ theme }),
@@ -58,6 +89,46 @@ describe('buildResume', () => {
         assert.ok(html.includes(`resume-layout--${theme}`));
         assert.ok(css.length > 0, `${theme} 테마 CSS가 생성되어야 함`);
         assert.ok(css.includes(`.resume-layout--${theme}`), `${theme} 테마 레이아웃 CSS가 포함되어야 함`);
+      }
+    });
+  });
+
+  it('여섯 소셜 링크를 모든 테마에서 빌드하면 라벨 왼쪽에 구별되는 로고를 표시한다', async () => {
+    await withTempDirectory(async (directory) => {
+      for (const theme of themeNames) {
+        const profileLinks = brandLinks.map(([label]) => ({ label, url: `https://example.com/profile/${label.toLowerCase()}` }));
+        profileLinks.push({ label: 'Portfolio', url: 'https://github.com/example' }, { label: 'Videos', url: 'https://youtube.com/@example' });
+        const projectLinks = brandLinks.map(([profileLabel, projectLabel]) => ({
+          label: projectLabel,
+          url: `https://example.com/project/${profileLabel.toLowerCase()}`,
+        }));
+        const configPath = await writeConfig(
+          directory,
+          baseConfig({
+            theme,
+            profile: { name: '홍길동', headline: 'Backend Developer', links: profileLinks },
+            projects: [{ name: '소셜 링크', links: projectLinks }],
+          }),
+        );
+        const outputDirectory = path.join(directory, `dist-social-${theme}`);
+
+        await buildResume(configPath, outputDirectory);
+
+        const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+        const logoPaths = brandLinks.map(([profileLabel, projectLabel]) => {
+          const key = profileLabel.toLowerCase();
+          const profilePath = getBrandLogoPath(getAnchorForUrl(html, `https://example.com/profile/${key}`), profileLabel);
+          const projectPath = getBrandLogoPath(getAnchorForUrl(html, `https://example.com/project/${key}`), projectLabel);
+          assert.equal(projectPath, profilePath, `${theme} 테마에서 ${projectLabel} 별칭이 같은 로고를 사용해야 함`);
+          return profilePath;
+        });
+        assert.equal(new Set(logoPaths).size, brandLinks.length, `${theme} 테마에서 여섯 브랜드 로고가 서로 달라야 함`);
+
+        for (const [label, url] of [['Portfolio', 'https://github.com/example'], ['Videos', 'https://youtube.com/@example']]) {
+          const content = getAnchorForUrl(html, url);
+          assert.ok(content.includes(label), `${label} 링크 텍스트가 유지되어야 함`);
+          assert.doesNotMatch(content, /<svg\b[^>]*class="[^"]*\blink-logo\b/);
+        }
       }
     });
   });
