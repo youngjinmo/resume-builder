@@ -261,6 +261,70 @@ describe('buildResume', () => {
     });
   });
 
+  it('유효한 이메일 주소를 모든 테마로 빌드하면 주소 왼쪽에 장식용 아이콘을 표시한다', async () => {
+    await withTempDirectory(async (directory) => {
+      const email = 'hello@example.com';
+
+      for (const theme of themeNames) {
+        const configPath = await writeConfig(
+          directory,
+          baseConfig({
+            theme,
+            profile: { name: '홍길동', headline: 'Backend Developer', email },
+          }),
+        );
+        const outputDirectory = path.join(directory, `dist-email-${theme}`);
+
+        await buildResume(configPath, outputDirectory);
+
+        const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+        const emailLink = getAnchorForUrl(html, `mailto:${email}`);
+        getBrandLogoPath(emailLink, email);
+        assert.equal(
+          (html.match(new RegExp(`href="mailto:${email}"`, 'g')) ?? []).length,
+          1,
+          `${theme} 테마에서 이메일 주소를 하나의 메일 링크로 표시해야 함`,
+        );
+      }
+    });
+  });
+
+  it('유효하지 않은 이메일 주소를 빌드하면 아이콘과 안전한 텍스트를 표시하고 메일 링크는 만들지 않는다', async () => {
+    await withTempDirectory(async (directory) => {
+      const email = 'not-an-email <profile>';
+      const configPath = await writeConfig(
+        directory,
+        baseConfig({ profile: { name: '홍길동', headline: 'Backend Developer', email } }),
+      );
+      const outputDirectory = path.join(directory, 'dist-invalid-email');
+
+      await buildResume(configPath, outputDirectory);
+
+      const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+      const contactList = html.match(/<nav class="contact-list"[^>]*>([\s\S]*?)<\/nav>/);
+      assert.ok(contactList, '이메일 텍스트를 연락처에 표시해야 함');
+      const emailText = contactList[1].match(/<span class="contact-text">([\s\S]*?)<\/span>/);
+      assert.ok(emailText, '유효하지 않은 이메일은 안전한 텍스트로 표시해야 함');
+      assert.match(emailText[1], /not-an-email &lt;profile&gt;/);
+      getBrandLogoPath(emailText[1], 'not-an-email &lt;profile&gt;');
+      assert.doesNotMatch(contactList[1], /href="mailto:/);
+    });
+  });
+
+  it('이메일 주소를 설정하지 않고 빌드하면 이메일 아이콘이나 연락처를 추가하지 않는다', async () => {
+    await withTempDirectory(async (directory) => {
+      const configPath = await writeConfig(directory, baseConfig());
+      const outputDirectory = path.join(directory, 'dist-no-email');
+
+      await buildResume(configPath, outputDirectory);
+
+      const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+      assert.doesNotMatch(html, /<nav class="contact-list"/);
+      assert.doesNotMatch(html, /href="mailto:/);
+      assert.doesNotMatch(html, /<svg\b[^>]*class="[^"]*\blink-logo\b/);
+    });
+  });
+
   it('주어진 JSON 문법이 잘못된 설정 파일을 빌드하면 오류에 파일과 줄 번호를 포함한다', async () => {
     await withTempDirectory(async (directory) => {
       const configPath = path.join(directory, 'resume.json');

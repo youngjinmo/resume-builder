@@ -16,7 +16,7 @@ import type {
   ThemeName,
 } from "./types.js";
 import { themeStyles } from "./styles.js";
-import { renderLinkLogo } from "./link-logos.js";
+import { renderEmailLogo, renderLinkLogo } from "./link-logos.js";
 
 interface ResumeCopy {
   skipToContent: string;
@@ -205,10 +205,11 @@ function renderContact(profile: ResumeProfile, copy: ResumeCopy): string {
 
 function renderEmail(email: string): string {
   const safeEmail = isValidEmail(email);
+  const content = `${renderEmailLogo()}${escapeHtml(email)}`;
   if (safeEmail) {
-    return `<a class="contact-link" href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>`;
+    return `<a class="contact-link" href="mailto:${escapeHtml(email)}">${content}</a>`;
   }
-  return `<span class="contact-text">${escapeHtml(email)}</span>`;
+  return `<span class="contact-text">${content}</span>`;
 }
 
 function isValidEmail(value: string): boolean {

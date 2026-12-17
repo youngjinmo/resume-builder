@@ -13,5 +13,13 @@ export function renderLinkLogo(label: string): string {
   if (path === undefined) {
     return "";
   }
+  return renderLogo(path);
+}
+
+export function renderEmailLogo(): string {
+  return renderLogo("M2 4h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v.5l10 6.25L22 6.5V6H2zm20 12V8.86l-9.47 5.92a1 1 0 0 1-1.06 0L2 8.86V18h20z");
+}
+
+function renderLogo(path: string): string {
   return `<svg class="link-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="${path}"/></svg>`;
 }
