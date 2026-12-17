@@ -26,7 +26,21 @@ npm run build -- --config ./examples/resume.json
 
 `resume.json`에서 `theme`, `profile.name`, `profile.headline`을 지정하세요. `locale`은 `ko`(기본값) 또는 `en`으로 설정할 수 있으며, 사용자가 입력한 본문은 자동 번역되지 않습니다. 전체 예제와 필드는 [resume.json](resume.json), 타입 정의는 [src/types.ts](src/types.ts)를 참고하세요.
 
-사용 가능한 테마: `minimal`, `executive`, `studio`, `editorial`, `prism`, `github`.
+### 테마
+
+`resume.json`의 `theme` 값을 아래 이름 중 하나로 바꾼 뒤 `npm run build`를 다시 실행하세요.
+
+| 테마 | 특징 |
+| --- | --- |
+| `swiss` | 굵은 이름과 붉은 섹션 번호가 눈에 띄는 흑백 레이아웃 |
+| `letterpress` | 명조체 제목과 가운데 정렬한 머리말을 갖춘 정통 이력서 |
+| `ledger` | 짙은 회녹색 바탕에 기간과 경력을 나란히 배치한 연대기형 이력서. 인쇄 시 흰 배경으로 전환 |
+| `minimal` | 얇은 구분선을 사용한 간결한 한 단 구성 |
+| `executive` | 짙은 남색 사이드바에 연락처와 기술을 모은 두 단 구성 |
+| `studio` | 경력 타임라인과 프로젝트 카드 |
+| `editorial` | 따뜻한 종이색 바탕과 왼쪽 여백의 섹션 제목 |
+| `prism` | 기하학 무늬가 있는 짙은 머리말과 청록색 강조 |
+| `github` | GitHub 프로필을 닮은 사이드바와 프로젝트 목록 |
 
 ### 개발
 

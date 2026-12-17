@@ -1,4 +1,6 @@
-export type ThemeName = 'minimal' | 'executive' | 'studio' | 'editorial' | 'prism' | 'github';
+export const themeNames = ['minimal', 'executive', 'studio', 'editorial', 'prism', 'github', 'swiss', 'letterpress', 'ledger'] as const;
+
+export type ThemeName = (typeof themeNames)[number];
 
 export type Locale = 'ko' | 'en';
 

@@ -96,15 +96,7 @@ export function renderResume(resume: Resume): string {
   const profile = renderProfile(resume.profile, copy, isExecutive, sidebarSkills);
   const mainContent = renderMainContent(resume, copy, isExecutive);
   const layoutClass = getLayoutClass(resume.theme);
-  let layout = "";
-
-  if (isExecutive) {
-    layout = `<div class="resume-layout resume-layout--executive">${profile}<main id="main" class="resume-main">${mainContent}</main></div>`;
-  }
-
-  if (!isExecutive) {
-    layout = `<div class="resume-layout ${layoutClass}">${profile}<main id="main" class="resume-main">${mainContent}</main></div>`;
-  }
+  const layout = `<div class="resume-layout ${layoutClass}">${profile}<main id="main" class="resume-main">${mainContent}</main></div>`;
 
   return `<!doctype html>
 <html lang="${escapeHtml(resume.locale)}">
@@ -112,7 +104,7 @@ export function renderResume(resume: Resume): string {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="${escapeHtml(description)}">
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="${getColorScheme(resume.theme)}">
     <title>${escapeHtml(title)}</title>
     <link rel="stylesheet" href="./styles.css">
   </head>
@@ -126,22 +118,14 @@ export function renderResume(resume: Resume): string {
 export { themeStyles };
 
 function getLayoutClass(theme: ThemeName): string {
-  if (theme === "minimal") {
-    return "resume-layout--minimal";
+  return `resume-layout--${theme}`;
+}
+
+function getColorScheme(theme: ThemeName): string {
+  if (theme === "ledger") {
+    return "dark";
   }
-  if (theme === "studio") {
-    return "resume-layout--studio";
-  }
-  if (theme === "editorial") {
-    return "resume-layout--editorial";
-  }
-  if (theme === "prism") {
-    return "resume-layout--prism";
-  }
-  if (theme === "github") {
-    return "resume-layout--github";
-  }
-  return "resume-layout--executive";
+  return "light";
 }
 
 function getPageTitle(resume: Resume): string {

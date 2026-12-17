@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { renderResume, themeStyles } from '../.build/src/render.js';
 import { validateResume } from '../.build/src/validate.js';
 
+const themes = ['minimal', 'executive', 'studio', 'editorial', 'prism', 'github', 'swiss', 'letterpress', 'ledger'];
+
 const minimalResume = (overrides = {}) =>
   validateResume({
     theme: 'minimal',
@@ -71,19 +73,24 @@ describe('renderResume', () => {
     }
   });
 
-  it('주어진 여섯 가지 테마를 스타일 함수에 전달하면 각 테마 클래스가 포함된 서로 다른 CSS를 반환한다', () => {
-    const themes = ['minimal', 'executive', 'studio', 'editorial', 'prism', 'github'];
+  it('모든 테마를 스타일 함수에 전달하면 각 테마 클래스가 포함된 서로 다른 CSS를 반환한다', () => {
     const styles = themes.map((theme) => themeStyles(theme));
 
     assert.ok(styles.every((css) => css.length > 0));
-    assert.equal(new Set(styles).size, 6);
+    assert.equal(new Set(styles).size, themes.length);
     for (const [index, theme] of themes.entries()) {
       assert.ok(styles[index].includes(`.resume-layout--${theme}`));
     }
   });
 
+  it('주어진 새 테마의 스타일을 확인하면 인쇄용 CSS를 포함한다', () => {
+    for (const theme of ['swiss', 'letterpress', 'ledger']) {
+      assert.match(themeStyles(theme), /@media print/);
+    }
+  });
+
   it('주어진 각 테마의 이력서를 렌더링하면 선택한 테마와 레이아웃 클래스를 HTML에 반영한다', () => {
-    for (const theme of ['minimal', 'executive', 'studio', 'editorial', 'prism', 'github']) {
+    for (const theme of themes) {
       const html = renderResume(
         validateResume({
           theme,
@@ -93,6 +100,7 @@ describe('renderResume', () => {
 
       assert.match(html, new RegExp(`data-theme=["']${theme}["']`));
       assert.ok(html.includes(`resume-layout--${theme}`));
+      assert.match(html, new RegExp(`<meta name="color-scheme" content="${theme === 'ledger' ? 'dark' : 'light'}">`));
     }
   });
 

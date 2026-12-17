@@ -1,3 +1,4 @@
+import { themeNames } from './types.js';
 import type {
   AwardEntry,
   CertificationEntry,
@@ -128,25 +129,11 @@ function addOptionalField(target: object, key: string, value: unknown): void {
 }
 
 function parseTheme(value: unknown): ThemeName {
-  if (value === 'minimal') {
-    return value;
+  const theme = themeNames.find((name) => name === value);
+  if (theme !== undefined) {
+    return theme;
   }
-  if (value === 'executive') {
-    return value;
-  }
-  if (value === 'studio') {
-    return value;
-  }
-  if (value === 'editorial') {
-    return value;
-  }
-  if (value === 'prism') {
-    return value;
-  }
-  if (value === 'github') {
-    return value;
-  }
-  fail('theme', 'minimal, executive, studio, editorial, prism, github 중 하나여야 합니다.');
+  fail('theme', `${themeNames.join(', ')} 중 하나여야 합니다.`);
 }
 
 function parseLocale(value: unknown): Locale {
