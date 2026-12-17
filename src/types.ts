@@ -89,7 +89,7 @@ export interface PublicationEntry {
   description?: string;
 }
 
-export interface TalkEntry {
+export interface SpeechEntry {
   title: string;
   date?: string;
   url?: string;
@@ -111,6 +111,5 @@ export interface Resume {
   languages?: LanguageEntry[];
   openSource?: OpenSourceEntry[];
   publications?: PublicationEntry[];
-  talks?: TalkEntry[];
-  speech?: TalkEntry[];
+  speech?: SpeechEntry[];
 }

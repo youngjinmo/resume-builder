@@ -62,7 +62,7 @@ describe('renderResume', () => {
         languages: [],
         openSource: [],
         publications: [],
-        talks: [],
+        speech: [],
       }),
     );
 

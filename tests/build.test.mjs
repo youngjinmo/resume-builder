@@ -117,7 +117,7 @@ describe('buildResume', () => {
     });
   });
 
-  it('주어진 섹션 순서를 모든 테마로 빌드하면 빈 섹션을 건너뛰고 발표 우선 별칭을 한 번 표시한다', async () => {
+  it('주어진 섹션 순서를 모든 테마로 빌드하면 빈 섹션을 건너뛰고 발표를 한 번 표시한다', async () => {
     await withTempDirectory(async (directory) => {
       for (const theme of themeNames) {
         const configPath = await writeConfig(directory, {
@@ -130,7 +130,6 @@ describe('buildResume', () => {
           education: [],
           experience: [{ company: 'Example', role: 'Engineer', startDate: '2024-01' }],
           speech: [{ title: '기본 발표', description: '이 항목을 표시' }],
-          talks: [{ title: '대체 발표', description: '이 항목은 표시하지 않음' }],
         });
         const outputDirectory = path.join(directory, `dist-order-${theme}`);
 
@@ -140,8 +139,7 @@ describe('buildResume', () => {
         const headings = [...html.matchAll(/<h2\b[^>]*>([^<]*)<\/h2>/g)].map((match) => match[1]);
         assert.deepEqual(headings, ['기술', '소개', '경력', '발표'], `${theme} 테마의 섹션 순서`);
         assert.match(html, /기본 발표/);
-        assert.doesNotMatch(html, /대체 발표/);
-        assert.equal((html.match(/<h2\b/g) ?? []).length, 4, `${theme} 테마에서 빈 섹션과 별칭 중복을 생략해야 함`);
+        assert.equal((html.match(/<h2\b/g) ?? []).length, 4, `${theme} 테마에서 빈 섹션을 생략해야 함`);
       }
     });
   });
@@ -163,7 +161,7 @@ describe('buildResume', () => {
           openSource: [{ name: 'Open Source' }],
           certifications: [{ name: 'Certificate' }],
           publications: [{ title: 'Publication' }],
-          talks: [{ title: 'Talk' }],
+          speech: [{ title: 'Speech' }],
           summary: '소개 본문',
         });
         const outputDirectory = path.join(directory, `dist-all-order-${theme}`);
@@ -181,13 +179,13 @@ describe('buildResume', () => {
     });
   });
 
-  it('talks만 지정하면 해당 위치에 발표를 표시하고 speech가 있으면 speech 위치를 따른다', async () => {
+  it('talks 별칭은 무시하고 speech만 해당 위치에 발표를 표시한다', async () => {
     await withTempDirectory(async (directory) => {
       for (const theme of themeNames) {
         const talksOnlyConfig = await writeConfig(directory, {
           theme,
           profile: { name: '홍길동', headline: '개발자' },
-          talks: [{ title: 'Talks only' }],
+          talks: [{ title: 'Unsupported talks alias' }],
           skills: [{ category: 'Backend', items: ['Node.js'] }],
           summary: '소개 본문',
         });
@@ -196,14 +194,15 @@ describe('buildResume', () => {
         const talksOnlyHtml = await readFile(path.join(talksOnlyOutput, 'index.html'), 'utf8');
         assert.deepEqual(
           [...talksOnlyHtml.matchAll(/<h2\b[^>]*>([^<]*)<\/h2>/g)].map((match) => match[1]),
-          ['발표', '기술', '소개'],
-          `${theme} 테마에서 talks 단독 설정의 위치`,
+          ['기술', '소개'],
+          `${theme} 테마에서 talks 별칭을 무시해야 함`,
         );
+        assert.doesNotMatch(talksOnlyHtml, /Unsupported talks alias/);
 
         const speechPriorityConfig = await writeConfig(directory, {
           theme,
           profile: { name: '홍길동', headline: '개발자' },
-          talks: [{ title: 'Ignored talks alias' }],
+          talks: [{ title: 'Unsupported talks alias' }],
           skills: [{ category: 'Backend', items: ['Node.js'] }],
           speech: [{ title: 'Selected speech' }],
           summary: '소개 본문',
@@ -217,7 +216,7 @@ describe('buildResume', () => {
           `${theme} 테마에서 speech가 우선하는 위치`,
         );
         assert.match(speechPriorityHtml, /Selected speech/);
-        assert.doesNotMatch(speechPriorityHtml, /Ignored talks alias/);
+        assert.doesNotMatch(speechPriorityHtml, /Unsupported talks alias/);
       }
     });
   });

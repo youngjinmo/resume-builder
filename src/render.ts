@@ -12,7 +12,7 @@ import type {
   ResumeLink,
   ResumeProfile,
   SkillGroup,
-  TalkEntry,
+  SpeechEntry,
   ThemeName,
 } from "./types.js";
 import { themeStyles } from "./styles.js";
@@ -32,7 +32,7 @@ interface ResumeCopy {
   languages: string;
   openSource: string;
   publications: string;
-  talks: string;
+  speech: string;
   present: string;
   employed: string;
   periodSeparator: string;
@@ -55,7 +55,7 @@ const copyByLocale: Record<Locale, ResumeCopy> = {
     languages: "언어",
     openSource: "오픈소스",
     publications: "글",
-    talks: "발표",
+    speech: "발표",
     present: "현재",
     employed: "재직 중",
     periodSeparator: " – ",
@@ -76,7 +76,7 @@ const copyByLocale: Record<Locale, ResumeCopy> = {
     languages: "Languages",
     openSource: "Open source",
     publications: "Publications",
-    talks: "Talks",
+    speech: "Talks",
     present: "Present",
     employed: "Present",
     periodSeparator: " – ",
@@ -231,11 +231,9 @@ function renderMainContent(resume: Resume, copy: ResumeCopy): string {
     languages: () => renderLanguages(resume.languages, copy),
     openSource: () => renderOpenSource(resume.openSource, copy),
     publications: () => renderPublications(resume.publications, copy, resume.locale),
-    speech: () => renderTalks(resume.speech, copy, resume.locale),
-    talks: () => renderTalks(resume.talks, copy, resume.locale),
+    speech: () => renderSpeech(resume.speech, copy, resume.locale),
   };
   return Object.keys(resume).map((key) => {
-    if (key === "talks" && resume.speech !== undefined) return "";
     if (!Object.hasOwn(sections, key)) return "";
     return sections[key]?.() ?? "";
   }).join("");
@@ -445,7 +443,7 @@ function renderPublicationEntry(entry: PublicationEntry, locale: Locale): string
   return renderDatedResource(entry.title, entry.url, entry.description, entry.date, locale, "publication");
 }
 
-function renderTalks(entries: TalkEntry[] | undefined, copy: ResumeCopy, locale: Locale): string {
+function renderSpeech(entries: SpeechEntry[] | undefined, copy: ResumeCopy, locale: Locale): string {
   if (entries === undefined) {
     return "";
   }
@@ -453,11 +451,11 @@ function renderTalks(entries: TalkEntry[] | undefined, copy: ResumeCopy, locale:
     return "";
   }
 
-  const content = entries.map((entry) => renderTalkEntry(entry, locale)).join("");
-  return renderSection(copy.talks, `<div class="entry-list">${content}</div>`, "talks-section");
+  const content = entries.map((entry) => renderSpeechEntry(entry, locale)).join("");
+  return renderSection(copy.speech, `<div class="entry-list">${content}</div>`, "talks-section");
 }
 
-function renderTalkEntry(entry: TalkEntry, locale: Locale): string {
+function renderSpeechEntry(entry: SpeechEntry, locale: Locale): string {
   return renderDatedResource(entry.title, entry.url, entry.description, entry.date, locale, "talk");
 }
 

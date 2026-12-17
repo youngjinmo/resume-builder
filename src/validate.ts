@@ -14,7 +14,7 @@ import type {
   ResumeMeta,
   ResumeProfile,
   SkillGroup,
-  TalkEntry,
+  SpeechEntry,
   ThemeName,
 } from './types.js';
 
@@ -398,9 +398,9 @@ function readPublication(value: unknown, field: string): PublicationEntry {
   return entry;
 }
 
-function readTalk(value: unknown, field: string): TalkEntry {
+function readSpeech(value: unknown, field: string): SpeechEntry {
   const record = readRecord(value, field);
-  const entry: TalkEntry = {
+  const entry: SpeechEntry = {
     title: readRequiredString(record, 'title', `${field}.title`),
   };
   const date = readOptionalString(record, 'date', `${field}.date`);
@@ -475,11 +475,7 @@ export function validateResume(input: unknown): Resume {
     'publications',
     readOptionalArray(record, 'publications', 'publications', readPublication),
   );
-  if (record.speech !== undefined) {
-    addOptionalField(resume, 'speech', readOptionalArray(record, 'speech', 'speech', readTalk));
-  } else {
-    addOptionalField(resume, 'talks', readOptionalArray(record, 'talks', 'talks', readTalk));
-  }
+  addOptionalField(resume, 'speech', readOptionalArray(record, 'speech', 'speech', readSpeech));
   const ordered: Resume = { theme, locale, profile };
   if (resume.meta !== undefined) {
     ordered.meta = resume.meta;
