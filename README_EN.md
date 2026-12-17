@@ -14,9 +14,9 @@ npm install
 npm run build
 ```
 
-Open `dist/index.html` in a browser to preview the result. The `dist/` directory contains `index.html`, `styles.css`, and the configured photo, if any. Publish the entire `dist/` directory to a static host such as GitHub Pages or Netlify. A successful build replaces the existing `dist/` directory, so do not keep separate files there.
+Open `index.html` in a browser to preview the result. The current working directory contains `index.html`, `styles.css`, and the configured photo, if any. Publish these files to a static host such as GitHub Pages or Netlify. A build replaces output files with the same names.
 
-To use another configuration file or show help, run the commands below. The output is always `dist/` in the current working directory.
+To use another configuration file or show help, run the commands below. The output is the current working directory.
 
 ```sh
 npm run build -- --config ./my-resume.json
@@ -68,7 +68,7 @@ Enter dates in `YYYY-MM` format, such as `2024-05`. For `speech.date`, a year su
 
 ### Google Analytics
 
-To track page views, set the top-level `google_analytics` field in `resume.json` to your GA4 web data stream's measurement ID (starting with `G-`) and run `npm run build`. The build adds the Google tag only to the `<head>` of `dist/index.html`. This setting creates no resume section or separate file. Leave the field empty or omit it to disable tracking.
+To track page views, set the top-level `google_analytics` field in `resume.json` to your GA4 web data stream's measurement ID (starting with `G-`) and run `npm run build`. The build adds the Google tag only to the `<head>` of `index.html`. This setting creates no resume section or separate file. Leave the field empty or omit it to disable tracking.
 
 ### Profile photo
 

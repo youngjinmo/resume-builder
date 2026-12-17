@@ -16,9 +16,9 @@ npm install
 npm run build
 ```
 
-브라우저에서 `dist/index.html`을 열어 결과를 확인하세요. `dist/`에는 `index.html`, `styles.css`와 설정한 사진이 생성됩니다. 배포할 때는 `dist/` 폴더 전체를 GitHub Pages, Netlify 등 정적 호스팅에 올리세요. 빌드가 성공하면 기존 `dist/` 폴더는 새 결과로 교체되므로 별도 파일을 보관하지 마세요.
+브라우저에서 `index.html`을 열어 결과를 확인하세요. 현재 작업 디렉터리에 `index.html`, `styles.css`와 설정한 사진이 생성됩니다. 배포할 때는 이 파일들을 GitHub Pages, Netlify 등 정적 호스팅에 올리세요. 빌드하면 같은 이름의 출력 파일은 교체됩니다.
 
-다른 설정 파일을 사용하거나 도움말을 보려면 다음 명령을 실행하세요. 출력 경로는 현재 작업 디렉터리의 `dist/`입니다.
+다른 설정 파일을 사용하거나 도움말을 보려면 다음 명령을 실행하세요. 출력 경로는 현재 작업 디렉터리입니다.
 
 ```sh
 npm run build -- --config ./my-resume.json
@@ -70,7 +70,7 @@ npm run build -- --help
 
 ### Google Analytics
 
-페이지 조회를 측정하려면 `resume.json` 최상위의 `google_analytics`에 GA4 웹 데이터 스트림의 측정 ID(`G-`로 시작)를 입력하고 `npm run build`를 실행하세요. 빌드는 `dist/index.html`의 `<head>`에만 Google 태그를 추가합니다. 이 설정으로 이력서 섹션이나 별도 파일이 생성되지는 않습니다. 값을 비워 두거나 생략하면 태그가 추가되지 않습니다.
+페이지 조회를 측정하려면 `resume.json` 최상위의 `google_analytics`에 GA4 웹 데이터 스트림의 측정 ID(`G-`로 시작)를 입력하고 `npm run build`를 실행하세요. 빌드는 `index.html`의 `<head>`에만 Google 태그를 추가합니다. 이 설정으로 이력서 섹션이나 별도 파일이 생성되지는 않습니다. 값을 비워 두거나 생략하면 태그가 추가되지 않습니다.
 
 ### 프로필 사진
 

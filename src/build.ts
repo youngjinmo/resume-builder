@@ -388,3 +388,84 @@ export async function buildResume(configPath: string, outputDir: string): Promis
     await rm(lockPath, { force: true });
   }
 }
+
+// A working directory also contains inputs, so replace only generated files.
+export async function buildResumeInPlace(configPath: string, outputDir: string): Promise<void> {
+  const outputPath = await realpath(path.resolve(outputDir));
+  const realConfigPath = await realpath(path.resolve(configPath));
+  const lockPath = path.join(outputPath, '.resume-build.lock');
+  let lockHandle;
+  try {
+    lockHandle = await open(lockPath, 'wx');
+  } catch (error) {
+    if (isNodeErrorWithCode(error, 'EEXIST')) {
+      throw new Error(`같은 출력 경로의 빌드가 이미 진행 중입니다: ${outputPath}`);
+    }
+    throw error;
+  }
+  let stagingPath: string | undefined;
+  let preserveStaging = false;
+  try {
+    stagingPath = await mkdtemp(path.join(outputPath, '.resume-stage-'));
+    const stagedOutput = path.join(stagingPath, 'output');
+    await buildResume(realConfigPath, stagedOutput);
+    const resume = parseResumeJson(realConfigPath, await readFile(realConfigPath, 'utf8'));
+    const files = ['index.html', 'styles.css'];
+    if (resume.profile.image === undefined && resume.profile.photo !== undefined) {
+      const source = path.resolve(path.dirname(realConfigPath), resume.profile.photo);
+      const destination = path.resolve(outputPath, resume.profile.photo);
+      if (source !== destination) {
+        files.push(resume.profile.photo);
+      }
+    }
+    const backedUp: string[] = [];
+    const installed: string[] = [];
+    try {
+      for (const file of files) {
+        const destination = path.join(outputPath, file);
+        const parent = path.dirname(destination);
+        await mkdir(parent, { recursive: true });
+        if (await realpath(parent) !== parent) {
+          throw new Error('출력 파일의 상위 폴더는 심볼릭 링크일 수 없습니다.');
+        }
+        if (destination === realConfigPath) {
+          throw new Error('출력 파일이 설정 파일과 겹칩니다.');
+        }
+        if (await pathExists(destination)) {
+          const info = await lstat(destination);
+          if (info.isFile() === false) {
+            throw new Error(`출력 파일은 일반 파일이어야 합니다: ${destination}`);
+          }
+          const backup = path.join(stagingPath, 'backup', file);
+          await mkdir(path.dirname(backup), { recursive: true });
+          await rename(destination, backup);
+          backedUp.push(file);
+        }
+        await rename(path.join(stagedOutput, file), destination);
+        installed.push(file);
+      }
+    } catch (error) {
+      try {
+        for (const file of installed.reverse()) {
+          await rm(path.join(outputPath, file), { force: true });
+        }
+        for (const file of backedUp.reverse()) {
+          await rename(path.join(stagingPath, 'backup', file), path.join(outputPath, file));
+        }
+      } catch (restoreError) {
+        preserveStaging = true;
+        throw new AggregateError(
+          [error, restoreError],
+          `빌드 출력을 복원하지 못했습니다. 백업 경로: ${path.join(stagingPath, 'backup')}. 원인: ${String(error)}. 복원 오류: ${String(restoreError)}`,
+        );
+      }
+      throw error;
+    }
+  } finally {
+    if (stagingPath !== undefined && preserveStaging === false) {
+      await rm(stagingPath, { recursive: true, force: true });
+    }
+    await lockHandle.close();
+    await rm(lockPath, { force: true });
+  }
+}

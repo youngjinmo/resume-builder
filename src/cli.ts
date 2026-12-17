@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildResume } from './build.js';
+import { buildResumeInPlace } from './build.js';
 
 interface CliOptions {
   configPath: string;
@@ -50,7 +50,7 @@ function printHelp(): void {
       '  --config <path>  JSON 설정 파일 (기본값: ./resume.json)',
       '  --help           사용법을 표시합니다.',
       '',
-      '기본 출력 경로는 ./dist 입니다.',
+      '기본 출력 경로는 현재 작업 디렉터리입니다.',
       '',
     ].join('\n'),
   );
@@ -71,8 +71,8 @@ async function main(): Promise<void> {
   }
 
   const configPath = path.resolve(process.cwd(), options.configPath);
-  const outputPath = path.resolve(process.cwd(), 'dist');
-  await buildResume(configPath, outputPath);
+  const outputPath = process.cwd();
+  await buildResumeInPlace(configPath, outputPath);
   process.stdout.write(`이력서를 빌드했습니다: ${outputPath}\n`);
 }
 
