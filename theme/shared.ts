@@ -253,8 +253,9 @@ a:focus-visible,
 
 .entry-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   margin-top: 14px;
 }
 
