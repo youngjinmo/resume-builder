@@ -13,7 +13,8 @@ import {
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { renderResume, themeStyles } from './render.js';
-import { validateResume } from './validate.js';
+import { ResumeValidationError, validateResume } from './validate.js';
+import { findJsonLine, findJsonSyntaxLine } from './json-location.js';
 import type { Resume } from './types.js';
 
 interface PhotoAsset {
@@ -245,16 +246,27 @@ function stripLineComments(json: string): string {
 
 function parseResumeJson(configPath: string, json: string): Resume {
   let input: unknown;
+  const cleaned = stripLineComments(json);
   try {
-    input = JSON.parse(stripLineComments(json)) as unknown;
+    input = JSON.parse(cleaned) as unknown;
   } catch (error) {
     let detail = 'JSON 문법을 확인해 주세요.';
     if (error instanceof Error) {
       detail = error.message;
     }
-    throw new Error(`${path.basename(configPath)} JSON 파싱 오류: ${detail}`);
+    const line = findJsonSyntaxLine(cleaned);
+    const location = `${path.basename(configPath)}:${line}`;
+    throw new Error(`${location} JSON 파싱 오류: ${detail}`);
   }
-  return validateResume(input);
+  try {
+    return validateResume(input);
+  } catch (error) {
+    if (error instanceof ResumeValidationError) {
+      const line = findJsonLine(cleaned, error.field);
+      throw new Error(`${path.basename(configPath)}:${line} ${error.message}`);
+    }
+    throw error;
+  }
 }
 
 async function ensureOutputCanBeReplaced(outputPath: string): Promise<void> {

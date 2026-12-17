@@ -261,12 +261,24 @@ describe('buildResume', () => {
     });
   });
 
-  it('주어진 JSON 문법이 잘못된 설정 파일을 빌드하면 오류를 던진다', async () => {
+  it('주어진 JSON 문법이 잘못된 설정 파일을 빌드하면 오류에 파일과 줄 번호를 포함한다', async () => {
     await withTempDirectory(async (directory) => {
       const configPath = path.join(directory, 'resume.json');
-      await writeFile(configPath, '{ invalid json');
+      await writeFile(configPath, [
+        '{',
+        '  // 설정 주석',
+        '  "theme": "minimal",',
+        '  "profile": {',
+        '    "name": @,',
+        '    "headline": "Backend Developer"',
+        '  }',
+        '}',
+      ].join('\r\n'));
 
-      await assert.rejects(buildResume(configPath, path.join(directory, 'dist')));
+      await assert.rejects(
+        buildResume(configPath, path.join(directory, 'dist')),
+        /resume\.json.*(?:line 5|5(?:번째)? 줄|5행|:5\b)/i,
+      );
     });
   });
 

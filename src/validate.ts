@@ -20,8 +20,14 @@ import type {
 
 type InputRecord = Record<string, unknown>;
 
+export class ResumeValidationError extends Error {
+  constructor(public readonly field: string, message: string) {
+    super(`${field}: ${message}`);
+  }
+}
+
 function fail(field: string, message: string): never {
-  throw new Error(`${field}: ${message}`);
+  throw new ResumeValidationError(field, message);
 }
 
 function isRecord(value: unknown): value is InputRecord {

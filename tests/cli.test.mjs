@@ -17,6 +17,22 @@ async function withTempDirectory(run) {
   }
 }
 
+function assertFailureAtConfigLine(result, line) {
+  assert.notEqual(result.status, 0);
+  const output = `${result.stderr}\n${result.stdout}`;
+  assert.match(output, /빌드 실패/);
+  assert.match(output, /resume\.json/);
+  const lineIndicators = [
+    new RegExp(`\\bline\\s+${line}\\b`, 'i'),
+    new RegExp(`\\b${line}\\s*(?:번째)?\\s*(?:줄|행)`),
+    new RegExp(`resume\\.json:${line}(?::|\\b)`),
+  ];
+  assert.ok(
+    lineIndicators.some((pattern) => pattern.test(output)),
+    `오류에 resume.json ${line}행 위치가 표시되어야 함: ${output}`,
+  );
+}
+
 describe('cli', () => {
   it('주어진 현재 폴더의 사용자 설정 경로로 실행하면 정적 페이지를 빌드한다', async () => {
     await withTempDirectory(async (directory) => {
@@ -47,6 +63,97 @@ describe('cli', () => {
       });
 
       assert.notEqual(result.status, 0);
+    });
+  });
+
+  it('주어진 중첩 배열 항목이 잘못되면 해당 JSON 줄을 표시한다', async () => {
+    await withTempDirectory(async (directory) => {
+      await writeFile(path.join(directory, 'resume.json'), [
+        '{',
+        '  "theme": "minimal",',
+        '  "profile": { "name": "CLI 사용자", "headline": "Backend Developer" },',
+        '  "experience": [',
+        '    { "company": "첫 회사", "role": "Developer", "startDate": "2023-01" },',
+        '    { "company": "둘째 회사", "startDate": "2024-01" }',
+        '  ]',
+        '}',
+      ].join('\n'));
+
+      const result = spawnSync(process.execPath, [cliPath], {
+        cwd: directory,
+        encoding: 'utf8',
+      });
+
+      assertFailureAtConfigLine(result, 6);
+      assert.match(result.stderr, /experience\[1\]\.role/);
+    });
+  });
+
+  it('주어진 필수 필드가 빠진 프로필을 설정하면 프로필 객체 줄을 표시한다', async () => {
+    await withTempDirectory(async (directory) => {
+      await writeFile(path.join(directory, 'resume.json'), [
+        '{',
+        '  "theme": "minimal",',
+        '  "profile": {',
+        '    "name": "CLI 사용자"',
+        '  }',
+        '}',
+      ].join('\n'));
+
+      const result = spawnSync(process.execPath, [cliPath], {
+        cwd: directory,
+        encoding: 'utf8',
+      });
+
+      assertFailureAtConfigLine(result, 3);
+      assert.match(result.stderr, /profile\.headline/);
+    });
+  });
+
+  it('주어진 JSON 오류 토큰이 앞선 문자열에 있어도 실제 오류 줄을 표시한다', async () => {
+    await withTempDirectory(async (directory) => {
+      await writeFile(path.join(directory, 'resume.json'), [
+        '{',
+        '  "theme": "minimal",',
+        '  "profile": {',
+        '    "headline": "문의: mail @example.com",',
+        '    "name": @',
+        '  }',
+        '}',
+      ].join('\n'));
+
+      const result = spawnSync(process.execPath, [cliPath], {
+        cwd: directory,
+        encoding: 'utf8',
+      });
+
+      assertFailureAtConfigLine(result, 5);
+      assert.match(result.stderr, /Unexpected token '@'/);
+    });
+  });
+
+  it('주어진 중복 프로필 키의 이전 값에만 필수 필드가 있으면 마지막 객체 줄을 표시한다', async () => {
+    await withTempDirectory(async (directory) => {
+      await writeFile(path.join(directory, 'resume.json'), [
+        '{',
+        '  "theme": "minimal",',
+        '  "profile": {',
+        '    "name": "이전 프로필",',
+        '    "headline": "이전 값에만 있는 필드"',
+        '  },',
+        '  "profile": {',
+        '    "name": "마지막 프로필"',
+        '  }',
+        '}',
+      ].join('\n'));
+
+      const result = spawnSync(process.execPath, [cliPath], {
+        cwd: directory,
+        encoding: 'utf8',
+      });
+
+      assertFailureAtConfigLine(result, 7);
+      assert.match(result.stderr, /profile\.headline/);
     });
   });
 });
