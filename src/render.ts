@@ -111,7 +111,7 @@ export function renderResume(resume: Resume): string {
   </head>
   <body>
     <a class="skip-link" href="#main">${escapeHtml(copy.skipToContent)}</a>
-    <div class="resume" data-theme="${resume.theme}">${layout}</div>
+    <div class="resume" data-theme="${resume.theme}">${layout}<footer class="resume-footer" lang="en">This page was generated with the ${escapeHtml(resume.theme)} theme. View the code at <a href="https://github.com/youngjinmo/resume-builder">github.com/youngjinmo/resume-builder</a>.</footer></div>
   </body>
 </html>`;
 }

@@ -82,6 +82,26 @@ a:focus-visible,
   min-height: 100vh;
 }
 
+.resume-footer {
+  padding: 16px 24px;
+  color: #454c55;
+  background: #fff;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media print {
+  .resume-layout {
+    min-height: 0;
+  }
+
+  .resume-footer {
+    padding: 12px 0 0;
+    color: #111;
+    break-inside: avoid;
+  }
+}
+
 .profile-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
