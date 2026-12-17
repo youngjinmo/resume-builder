@@ -237,7 +237,7 @@ function renderMainContent(resume: Resume, copy: ResumeCopy, isExecutive: boolea
     renderLanguages(resume.languages, copy),
     renderOpenSource(resume.openSource, copy),
     renderPublications(resume.publications, copy, resume.locale),
-    renderTalks(resume.talks, copy, resume.locale),
+    renderTalks(resume.speech ?? resume.talks, copy, resume.locale),
   ];
 
   return sections.join("");

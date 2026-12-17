@@ -465,6 +465,10 @@ export function validateResume(input: unknown): Resume {
     'publications',
     readOptionalArray(record, 'publications', 'publications', readPublication),
   );
-  addOptionalField(resume, 'talks', readOptionalArray(record, 'talks', 'talks', readTalk));
+  if (record.speech !== undefined) {
+    addOptionalField(resume, 'speech', readOptionalArray(record, 'speech', 'speech', readTalk));
+  } else {
+    addOptionalField(resume, 'talks', readOptionalArray(record, 'talks', 'talks', readTalk));
+  }
   return resume;
 }

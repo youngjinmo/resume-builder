@@ -112,4 +112,5 @@ export interface Resume {
   openSource?: OpenSourceEntry[];
   publications?: PublicationEntry[];
   talks?: TalkEntry[];
+  speech?: TalkEntry[];
 }
