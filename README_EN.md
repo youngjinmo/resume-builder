@@ -2,7 +2,7 @@
 
 [한국어](README.md)
 
-Create a resume website from a single JSON configuration file and publish it as a static site. The generated page works without JavaScript or external CDNs.
+Create a resume as static site from a JSON configuration file. Change resume theme easily.
 
 ## Getting started
 
@@ -14,21 +14,63 @@ npm install
 npm run build
 ```
 
-The default configuration is `resume.json`, and the build writes `dist/index.html`. Publish the generated `dist/` directory to a static host such as GitHub Pages or Netlify.
+Open `dist/index.html` in a browser to preview the result. The `dist/` directory contains `index.html`, `styles.css`, and the configured photo, if any. Publish the entire `dist/` directory to a static host such as GitHub Pages or Netlify. A successful build replaces the existing `dist/` directory, so do not keep separate files there.
 
-To build from another configuration file:
+To use another configuration file or show help, run the commands below. The output is always `dist/` in the current working directory.
 
 ```sh
 npm run build -- --config ./my-resume.json
+npm run build -- --help
 ```
 
 ## Configuration
 
-Set `theme`, `profile.name`, and `profile.headline` in `resume.json`. Set `locale` to `ko` (default) or `en` for section labels and status text; resume content you provide is not translated automatically. Resume sections appear in the order they are written in JSON. See [resume.json](resume.json) for the full example and fields, and [src/types.ts](src/types.ts) for the type definitions.
+`theme`, `profile.name`, and `profile.headline` are required. `locale` is `ko` (default) or `en` and controls section headings and status text. Content you provide is not translated automatically.
+
+```json
+{
+  "theme": "minimal",
+  "locale": "en",
+  "profile": {
+    "name": "Alex Kim",
+    "headline": "Backend Engineer"
+  },
+  "summary": "I build reliable services.",
+  "speech": [
+    { "title": "Running services in production", "date": "2024" }
+  ]
+}
+```
+
+Optionally, set page metadata with `meta.title` and `meta.description`. The `profile` object can also include `email`, `location`, `photo`, and `links`. Links use the form `{ "label": "GitHub", "url": "https://github.com/example" }` and support HTTP, HTTPS, or `mailto:` URLs.
+
+Resume sections appear in the order they are written in JSON. Omitted or empty sections are not displayed.
+
+| Field | Content | Required fields in each array item |
+| --- | --- | --- |
+| `summary` | Introduction string | — |
+| `experience` | Work experience | `company`, `role`, `startDate` |
+| `projects` | Projects | `name` |
+| `skills` | Skill groups | `category`, `items` (an array of strings) |
+| `education` | Education | `institution` |
+| `certifications` | Certifications | `name` |
+| `awards` | Awards | `name` |
+| `languages` | Languages | `name` |
+| `openSource` | Open-source contributions | `name` |
+| `publications` | Publications | `title` |
+| `speech` | Talks | `title` |
+
+Enter dates in `YYYY-MM` format, such as `2024-05`. For `speech.date`, a year such as `2024` is also accepted. Omit an experience entry's `endDate` to mark it as current. The JSON file supports `//` line comments. Build errors for syntax or invalid fields include the file name and line number.
+
+[resume.json](resume.json) is an example configuration; see [src/types.ts](src/types.ts) for all fields. The example's `talks` key is not supported: rename it to `speech` to display its talks.
+
+### Profile photo
+
+Create an `assets/` directory beside the configuration file, place the photo there, and set, for example, `"photo": "assets/profile.jpg"`. JPG, JPEG, PNG, GIF, WebP, and AVIF are supported. The photo is copied to the same relative path in the build output. The `assets/` directory and the photo file itself cannot be symbolic links.
 
 ## Themes
 
-Set `theme` in `resume.json` to one of the names below and run `npm run build` again.
+Set `theme` to one of the names below and build again.
 
 | Theme | Layout |
 | --- | --- |
@@ -45,8 +87,12 @@ Set `theme` in `resume.json` to one of the names below and run `npm run build` a
 ## Development
 
 ```sh
-npm run lint
-npm run lint:fix
-npm run typecheck
-npm test
+npm run lint       # Check resume.json formatting
+npm run lint:fix   # Fix resume.json formatting
+npm run typecheck  # Check TypeScript types
+npm test           # Compile and run tests
 ```
+
+## License
+
+[MIT](LICENSE)
