@@ -66,6 +66,10 @@ Enter dates in `YYYY-MM` format, such as `2024-05`. For `speech.date`, a year su
 
 [resume.json](resume.json) is an example configuration; see [src/types.ts](src/types.ts) for all fields. The example's `talks` key is not supported: rename it to `speech` to display its talks.
 
+### Google Analytics
+
+To track page views, set the top-level `google_analytics` field in `resume.json` to your GA4 web data stream's measurement ID (starting with `G-`) and run `npm run build`. The build adds the Google tag only to the `<head>` of `dist/index.html`. This setting creates no resume section or separate file. Leave the field empty or omit it to disable tracking.
+
 ### Profile photo
 
 To display a photo in any theme, add `image` to `profile`. Replace the example URL with an HTTP or HTTPS image URL and set `visibility` to `"y"`.

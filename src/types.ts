@@ -100,6 +100,7 @@ export interface SpeechEntry {
 export interface Resume {
   theme: ThemeName;
   locale: Locale;
+  google_analytics?: string;
   meta?: ResumeMeta;
   profile: ResumeProfile;
   summary?: string;
@@ -113,4 +114,11 @@ export interface Resume {
   openSource?: OpenSourceEntry[];
   publications?: PublicationEntry[];
   speech?: SpeechEntry[];
+}
+
+export function isGoogleAnalyticsId(value: unknown): value is string {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  return /^G-[A-Z0-9]+$/.test(value);
 }

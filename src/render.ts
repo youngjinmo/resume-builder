@@ -17,6 +17,7 @@ import type {
 } from "./types.js";
 import { themeStyles } from "./styles.js";
 import { renderEmailLogo, renderLinkLogo } from "./link-logos.js";
+import { isGoogleAnalyticsId } from "./types.js";
 
 interface ResumeCopy {
   skipToContent: string;
@@ -94,11 +95,12 @@ export function renderResume(resume: Resume): string {
   const mainContent = renderMainContent(resume, copy);
   const layoutClass = getLayoutClass(resume.theme);
   const layout = `<div class="resume-layout ${layoutClass}">${profile}<main id="main" class="resume-main">${mainContent}</main></div>`;
+  const analytics = renderGoogleAnalytics(resume.google_analytics);
 
   return `<!doctype html>
 <html lang="${escapeHtml(resume.locale)}">
   <head>
-    <meta charset="utf-8">
+${analytics}    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="${escapeHtml(description)}">
     <meta name="color-scheme" content="${getColorScheme(resume.theme)}">
@@ -110,6 +112,23 @@ export function renderResume(resume: Resume): string {
     <div class="resume" data-theme="${resume.theme}">${layout}<footer class="resume-footer" lang="en">This page was generated with the ${escapeHtml(resume.theme)} theme. View the code at <a href="https://github.com/youngjinmo/resume-builder">github.com/youngjinmo/resume-builder</a>.</footer></div>
   </body>
 </html>`;
+}
+
+function renderGoogleAnalytics(id: string | undefined): string {
+  if (id === undefined || id === "") {
+    return "";
+  }
+  if (!isGoogleAnalyticsId(id)) {
+    throw new Error("google_analytics: GA4 측정 ID 형식이어야 합니다.");
+  }
+  return `    <script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', '${id}');
+    </script>
+`;
 }
 
 export { themeStyles };

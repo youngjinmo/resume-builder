@@ -1,4 +1,4 @@
-import { themeNames } from './types.js';
+import { isGoogleAnalyticsId, themeNames } from './types.js';
 import type {
   AwardEntry,
   CertificationEntry,
@@ -457,6 +457,13 @@ export function validateResume(input: unknown): Resume {
 
   const profile = readProfile(record.profile);
   const resume: Resume = { theme, locale, profile };
+  const analytics = readOptionalString(record, 'google_analytics', 'google_analytics')?.trim();
+  if (analytics !== undefined && analytics !== '') {
+    if (!isGoogleAnalyticsId(analytics)) {
+      fail('google_analytics', 'GA4 측정 ID 형식이어야 합니다.');
+    }
+    resume.google_analytics = analytics;
+  }
   const meta = record.meta;
   if (meta !== undefined) {
     addOptionalField(resume, 'meta', readMeta(meta));

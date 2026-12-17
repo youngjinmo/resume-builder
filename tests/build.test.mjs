@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile, symlink } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile, symlink } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
@@ -71,6 +71,66 @@ describe('buildResume', () => {
       const css = await readFile(path.join(outputDirectory, 'styles.css'), 'utf8');
       assert.match(html, /홍길동/);
       assert.ok(css.length > 0);
+    });
+  });
+
+  it('Google Analytics 측정 ID를 설정하면 head에 추적 태그를 넣고 설정 파일은 배포하지 않는다', async () => {
+    await withTempDirectory(async (directory) => {
+      const measurementId = 'G-ABC123XYZ9';
+      const configPath = await writeConfig(
+        directory,
+        baseConfig({ google_analytics: measurementId }),
+      );
+      const outputDirectory = path.join(directory, 'dist');
+
+      await buildResume(configPath, outputDirectory);
+
+      const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+      const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1];
+      assert.ok(head, 'HTML에 head가 있어야 함');
+      assert.match(
+        head,
+        new RegExp(`<script async src="https://www\\.googletagmanager\\.com/gtag/js\\?id=${measurementId}"></script>`),
+      );
+      assert.match(head, new RegExp(`gtag\\('config', '${measurementId}'\\)`));
+      assert.match(head, /gtag\('js', new Date\(\)\)/);
+      const body = html.slice(html.indexOf('</head>') + '</head>'.length);
+      assert.doesNotMatch(body, /google_analytics|googletagmanager|gtag\(/);
+      assert.ok(!body.includes(measurementId));
+      assert.deepEqual((await readdir(outputDirectory)).sort(), ['index.html', 'styles.css']);
+    });
+  });
+
+  it('Google Analytics 측정 ID를 생략하거나 빈 문자열로 두면 추적 태그를 넣지 않는다', async () => {
+    await withTempDirectory(async (directory) => {
+      for (const [name, overrides] of [
+        ['omitted', {}],
+        ['blank', { google_analytics: '' }],
+      ]) {
+        const configPath = await writeConfig(directory, baseConfig(overrides));
+        const outputDirectory = path.join(directory, `dist-${name}`);
+
+        await buildResume(configPath, outputDirectory);
+
+        const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+        assert.doesNotMatch(html, /googletagmanager|gtag\(/);
+      }
+    });
+  });
+
+  it('잘못된 Google Analytics 측정 ID를 빌드하면 오류를 던진다', async () => {
+    await withTempDirectory(async (directory) => {
+      for (const measurementId of ['G-ABC123 XYZ', 123]) {
+        const configPath = await writeConfig(
+          directory,
+          baseConfig({ google_analytics: measurementId }),
+        );
+
+        await assert.rejects(
+          buildResume(configPath, path.join(directory, `dist-invalid-${typeof measurementId}`)),
+          /google_analytics/i,
+        );
+      }
     });
   });
 

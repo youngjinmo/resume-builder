@@ -68,6 +68,10 @@ npm run build -- --help
 
 [resume.json](resume.json)은 설정 예제이고, 전체 필드 정의는 [src/types.ts](src/types.ts)에서 확인할 수 있습니다. 예제의 `talks`는 지원되지 않으므로 발표를 표시하려면 해당 키를 `speech`로 바꾸세요.
 
+### Google Analytics
+
+페이지 조회를 측정하려면 `resume.json` 최상위의 `google_analytics`에 GA4 웹 데이터 스트림의 측정 ID(`G-`로 시작)를 입력하고 `npm run build`를 실행하세요. 빌드는 `dist/index.html`의 `<head>`에만 Google 태그를 추가합니다. 이 설정으로 이력서 섹션이나 별도 파일이 생성되지는 않습니다. 값을 비워 두거나 생략하면 태그가 추가되지 않습니다.
+
 ### 프로필 사진
 
 외부 사진을 사용하려면 `profile`에 다음처럼 `image`를 추가하세요. `url`에 실제 HTTP 또는 HTTPS 이미지 주소를 입력하고, `visibility`를 `"y"`로 설정하면 모든 테마에서 사진이 표시됩니다.

@@ -1,6 +1,7 @@
 {
   "theme": "prism",
   "locale": "ko", // ko: 한국어, en: 영어
+  "google_analytics": "", // GA4 측정 ID (G-...). 비워 두면 비활성화
   "meta": {
     "title": "김 아무개 | Backend Engineer",
     "description": "복잡한 문제를 명료한 서비스로 만드는 백엔드 개발자 김 아무개의 이력서"
