@@ -1,12 +1,12 @@
 {
-  "theme": "executive",
+  "theme": "prism",
   "locale": "ko",
   "meta": {
-    "title": "김서윤 | Backend Engineer",
-    "description": "복잡한 문제를 명료한 서비스로 만드는 백엔드 개발자 김서윤의 이력서"
+    "title": "김 아무개 | Backend Engineer",
+    "description": "복잡한 문제를 명료한 서비스로 만드는 백엔드 개발자 김 아무개의 이력서"
   },
   "profile": {
-    "name": "김서윤",
+    "name": "김 아무개",
     "headline": "Backend Engineer",
     "email": "seoyun@example.com",
     "location": "서울, 대한민국",
