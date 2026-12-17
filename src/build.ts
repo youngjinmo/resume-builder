@@ -341,7 +341,10 @@ export async function buildResume(configPath: string, outputDir: string): Promis
   const configDirectory = path.dirname(realConfigPath);
   const input = await readFile(realConfigPath, 'utf8');
   const resume = parseResumeJson(realConfigPath, input);
-  const photo = await validatePhotoAsset(configDirectory, resume.profile.photo);
+  let photo: PhotoAsset | undefined;
+  if (resume.profile.image === undefined) {
+    photo = await validatePhotoAsset(configDirectory, resume.profile.photo);
+  }
 
   const requestedOutputPath = path.resolve(outputDir);
   if (await pathExists(requestedOutputPath)) {

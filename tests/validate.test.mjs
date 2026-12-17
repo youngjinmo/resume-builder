@@ -58,6 +58,92 @@ describe('validateResume', () => {
     );
   });
 
+  it('주어진 HTTPS 이미지 URL과 표시 여부가 있는 프로필 이미지를 검증하면 값이 유지된다', () => {
+    const resume = validateResume({
+      theme: 'minimal',
+      profile: {
+        name: '홍길동',
+        headline: '개발자',
+        image: { url: 'https://images.example.com/profile.jpg', visibility: 'y' },
+      },
+    });
+
+    assert.deepEqual(resume.profile.image, {
+      url: 'https://images.example.com/profile.jpg',
+      visibility: 'y',
+    });
+  });
+
+  it('주어진 HTTPS 이미지 URL과 숨김 여부가 있는 프로필 이미지를 검증하면 값이 유지된다', () => {
+    const resume = validateResume({
+      theme: 'minimal',
+      profile: {
+        name: '홍길동',
+        headline: '개발자',
+        image: { url: 'https://images.example.com/profile.jpg', visibility: 'n' },
+      },
+    });
+
+    assert.equal(resume.profile.image.visibility, 'n');
+  });
+
+  it('주어진 HTTP 이미지 URL을 프로필에 설정하면 검증 결과에 유지한다', () => {
+    const resume = validateResume({
+      theme: 'minimal',
+      profile: {
+        name: '홍길동',
+        headline: '개발자',
+        image: { url: 'http://images.example.com/profile.jpg', visibility: 'y' },
+      },
+    });
+
+    assert.equal(resume.profile.image.url, 'http://images.example.com/profile.jpg');
+  });
+
+  it('주어진 프로필 이미지의 URL이 없거나 HTTP 또는 HTTPS가 아니면 오류를 던진다', () => {
+    for (const image of [
+      { visibility: 'y' },
+      { url: '/images/profile.jpg', visibility: 'y' },
+      { url: 'file:///images/profile.jpg', visibility: 'y' },
+      { url: 'mailto:profile@example.com', visibility: 'y' },
+    ]) {
+      assert.throws(() =>
+        validateResume({
+          theme: 'minimal',
+          profile: { name: '홍길동', headline: '개발자', image },
+        }),
+      );
+    }
+  });
+
+  it('주어진 프로필 이미지의 표시 여부가 y 또는 n이 아니면 오류를 던진다', () => {
+    for (const visibility of ['yes', 'no', true, '']) {
+      assert.throws(() =>
+        validateResume({
+          theme: 'minimal',
+          profile: {
+            name: '홍길동',
+            headline: '개발자',
+            image: { url: 'https://images.example.com/profile.jpg', visibility },
+          },
+        }),
+      );
+    }
+  });
+
+  it('주어진 프로필 이미지에 표시 여부가 없으면 오류를 던진다', () => {
+    assert.throws(() =>
+      validateResume({
+        theme: 'minimal',
+        profile: {
+          name: '홍길동',
+          headline: '개발자',
+          image: { url: 'https://images.example.com/profile.jpg' },
+        },
+      }),
+    );
+  });
+
   it('주어진 프로필 직무가 없는 설정을 검증하면 오류를 던진다', () => {
     assert.throws(() =>
       validateResume({ theme: 'minimal', profile: { name: '홍길동' } }),

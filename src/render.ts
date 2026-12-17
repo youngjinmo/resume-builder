@@ -146,6 +146,10 @@ function renderProfile(
 ): string {
   const profileClass = getProfileClass(isExecutive);
   const photo = renderPhoto(profile);
+  let photoClass = "";
+  if (photo.length > 0) {
+    photoClass = " profile-header--with-photo";
+  }
   const contacts = renderContact(profile, copy);
   let wrapperTag = "header";
   let accessibleName = "";
@@ -154,7 +158,7 @@ function renderProfile(
     accessibleName = ` aria-label="${escapeHtml(copy.profile)}"`;
   }
 
-  return `<${wrapperTag} class="profile-header ${profileClass}"${accessibleName}>
+  return `<${wrapperTag} class="profile-header ${profileClass}${photoClass}"${accessibleName}>
     ${photo}
     <div class="profile-identity">
       <p class="profile-eyebrow">${escapeHtml(profile.headline)}</p>
@@ -173,6 +177,12 @@ function getProfileClass(isExecutive: boolean): string {
 }
 
 function renderPhoto(profile: ResumeProfile): string {
+  if (profile.image !== undefined) {
+    if (profile.image.visibility === "n") {
+      return "";
+    }
+    return `<img class="profile-photo" src="${escapeHtml(profile.image.url)}" alt="${escapeHtml(profile.name)}">`;
+  }
   if (!profile.photo) {
     return "";
   }

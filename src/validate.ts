@@ -259,6 +259,24 @@ function readProfile(value: unknown): ResumeProfile {
     readOptionalString(record, 'location', 'profile.location'),
   );
   addOptionalField(profile, 'photo', readOptionalString(record, 'photo', 'profile.photo'));
+  const image = readOptionalRecord(record, 'image', 'profile.image');
+  if (image !== undefined) {
+    const url = readRequiredString(image, 'url', 'profile.image.url');
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      fail('profile.image.url', '유효한 HTTP 또는 HTTPS URL이어야 합니다.');
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      fail('profile.image.url', 'HTTP 또는 HTTPS URL이어야 합니다.');
+    }
+    const visibility = readRequiredString(image, 'visibility', 'profile.image.visibility');
+    if (visibility !== 'y' && visibility !== 'n') {
+      fail('profile.image.visibility', 'y 또는 n이어야 합니다.');
+    }
+    profile.image = { url, visibility };
+  }
   addOptionalField(profile, 'links', readLinks(record, 'links', 'profile.links'));
   return profile;
 }

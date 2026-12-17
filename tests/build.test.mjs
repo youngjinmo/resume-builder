@@ -366,6 +366,29 @@ describe('buildResume', () => {
     });
   });
 
+  it('주어진 외부 프로필 이미지가 있으면 기존 사진 경로를 검사하거나 복사하지 않고 빌드한다', async () => {
+    await withTempDirectory(async (directory) => {
+      const configPath = await writeConfig(
+        directory,
+        baseConfig({
+          profile: {
+            name: '홍길동',
+            headline: '개발자',
+            image: { url: 'https://images.example.com/profile.jpg', visibility: 'y' },
+            photo: '../private.jpg',
+          },
+        }),
+      );
+      const outputDirectory = path.join(directory, 'dist');
+
+      await buildResume(configPath, outputDirectory);
+
+      const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+      assert.match(html, /src="https:\/\/images\.example\.com\/profile\.jpg"/);
+      await assert.rejects(readFile(path.join(outputDirectory, 'assets', 'profile.jpg')));
+    });
+  });
+
   it('주어진 assets 디렉터리 밖의 사진 경로를 빌드하면 오류를 던진다', async () => {
     await withTempDirectory(async (directory) => {
       await writeFile(path.join(directory, 'private.jpg'), 'private');

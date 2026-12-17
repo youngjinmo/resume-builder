@@ -44,7 +44,7 @@ npm run build -- --help
 }
 ```
 
-선택 사항인 `meta.title`과 `meta.description`으로 페이지 메타데이터를 설정할 수 있습니다. `profile`에는 `email`, `location`, `photo`, `links`를 추가할 수 있습니다. 링크는 `{ "label": "GitHub", "url": "https://github.com/example" }` 형태이며 URL은 HTTP, HTTPS 또는 `mailto:`를 지원합니다.
+선택 사항인 `meta.title`과 `meta.description`으로 페이지 메타데이터를 설정할 수 있습니다. `profile`에는 `email`, `location`, `image`, `photo`, `links`를 추가할 수 있습니다. 링크는 `{ "label": "GitHub", "url": "https://github.com/example" }` 형태이며 URL은 HTTP, HTTPS 또는 `mailto:`를 지원합니다.
 
 이력서 섹션은 JSON에 작성한 순서대로 표시되며, 생략하거나 비워 둔 섹션은 표시되지 않습니다.
 
@@ -67,6 +67,17 @@ npm run build -- --help
 [resume.json](resume.json)은 설정 예제이고, 전체 필드 정의는 [src/types.ts](src/types.ts)에서 확인할 수 있습니다. 예제의 `talks`는 지원되지 않으므로 발표를 표시하려면 해당 키를 `speech`로 바꾸세요.
 
 ### 프로필 사진
+
+외부 사진을 사용하려면 `profile`에 다음처럼 `image`를 추가하세요. `url`에 실제 HTTP 또는 HTTPS 이미지 주소를 입력하고, `visibility`를 `"y"`로 설정하면 모든 테마에서 사진이 표시됩니다.
+
+```json
+"image": {
+  "url": "https://example.com/profile.jpg",
+  "visibility": "y"
+}
+```
+
+`"n"`으로 바꾸면 사진과 URL이 생성된 HTML에서 빠집니다. `image`가 있으면 표시 여부와 관계없이 로컬 `photo` 파일을 복사하거나 표시하지 않습니다. 로컬 파일을 사용하려면 `image`를 삭제하세요.
 
 설정 파일이 있는 폴더에 `assets/`를 만들고 사진을 넣은 뒤, 예를 들어 `"photo": "assets/profile.jpg"`로 지정하세요. JPG, JPEG, PNG, GIF, WebP, AVIF를 지원하며 사진은 빌드 결과의 같은 상대 경로에 복사됩니다. `assets/` 폴더와 사진 파일 자체는 심볼릭 링크일 수 없습니다.
 

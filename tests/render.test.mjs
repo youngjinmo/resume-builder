@@ -50,6 +50,45 @@ describe('renderResume', () => {
     assert.equal(html.includes('src="assets/profile #1?.jpg"'), false);
   });
 
+  it('주어진 공개 프로필 이미지가 있는 이력서를 모든 테마로 렌더링하면 이미지 URL을 표시한다', () => {
+    const url = 'https://images.example.com/profile.jpg?size=400&name=Hong';
+
+    for (const theme of themes) {
+      const html = renderResume(
+        validateResume({
+          theme,
+          profile: {
+            name: '홍길동',
+            headline: '개발자',
+            image: { url, visibility: 'y' },
+          },
+        }),
+      );
+
+      assert.ok(html.includes(`src="${url.replaceAll('&', '&amp;')}"`), `${theme} 테마에 프로필 이미지가 표시되어야 함`);
+      assert.match(html, /<img class="profile-photo"[^>]*alt="홍길동">/);
+    }
+  });
+
+  it('주어진 숨김 프로필 이미지와 기존 사진 경로를 렌더링하면 이미지를 표시하지 않는다', () => {
+    for (const theme of themes) {
+      const html = renderResume(
+        validateResume({
+          theme,
+          profile: {
+            name: '홍길동',
+            headline: '개발자',
+            image: { url: 'https://images.example.com/profile.jpg', visibility: 'n' },
+            photo: 'assets/fallback.jpg',
+          },
+        }),
+      );
+
+      assert.doesNotMatch(html, /class="profile-photo"/);
+      assert.doesNotMatch(html, /images\.example\.com|assets\/fallback\.jpg/);
+    }
+  });
+
   it('주어진 모든 선택 섹션이 비어 있으면 렌더링 결과에서 섹션 제목을 생략한다', () => {
     const html = renderResume(
       minimalResume({

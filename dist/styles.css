@@ -104,10 +104,14 @@ a:focus-visible,
 
 .profile-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
   min-width: 0;
+}
+
+.profile-header--with-photo {
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
 .profile-photo {
@@ -297,8 +301,12 @@ a:focus-visible,
 
 @media (max-width: 720px) {
   .profile-header {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
+  }
+
+  .profile-header--with-photo {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   .profile-header > .contact-list {

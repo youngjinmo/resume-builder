@@ -42,7 +42,7 @@ npm run build -- --help
 }
 ```
 
-Optionally, set page metadata with `meta.title` and `meta.description`. The `profile` object can also include `email`, `location`, `photo`, and `links`. Links use the form `{ "label": "GitHub", "url": "https://github.com/example" }` and support HTTP, HTTPS, or `mailto:` URLs.
+Optionally, set page metadata with `meta.title` and `meta.description`. The `profile` object can also include `email`, `location`, `image`, `photo`, and `links`. Links use the form `{ "label": "GitHub", "url": "https://github.com/example" }` and support HTTP, HTTPS, or `mailto:` URLs.
 
 Resume sections appear in the order they are written in JSON. Omitted or empty sections are not displayed.
 
@@ -65,6 +65,17 @@ Enter dates in `YYYY-MM` format, such as `2024-05`. For `speech.date`, a year su
 [resume.json](resume.json) is an example configuration; see [src/types.ts](src/types.ts) for all fields. The example's `talks` key is not supported: rename it to `speech` to display its talks.
 
 ### Profile photo
+
+To display a photo in any theme, add `image` to `profile`. Replace the example URL with an HTTP or HTTPS image URL and set `visibility` to `"y"`.
+
+```json
+"image": {
+  "url": "https://example.com/profile.jpg",
+  "visibility": "y"
+}
+```
+
+Set `visibility` to `"n"` to omit the image and its URL from the generated HTML. When `image` is present, the builder skips the local `photo` file even if the image is hidden. Remove `image` to use a local file.
 
 Create an `assets/` directory beside the configuration file, place the photo there, and set, for example, `"photo": "assets/profile.jpg"`. JPG, JPEG, PNG, GIF, WebP, and AVIF are supported. The photo is copied to the same relative path in the build output. The `assets/` directory and the photo file itself cannot be symbolic links.
 

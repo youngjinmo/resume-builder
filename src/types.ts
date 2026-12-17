@@ -19,6 +19,7 @@ export interface ResumeProfile {
   headline: string;
   email?: string;
   location?: string;
+  image?: { url: string; visibility: 'y' | 'n' };
   photo?: string;
   links?: ResumeLink[];
 }

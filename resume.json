@@ -1,6 +1,6 @@
 {
   "theme": "prism",
-  "locale": "ko",
+  "locale": "ko", // ko: 한국어, en: 영어
   "meta": {
     "title": "김 아무개 | Backend Engineer",
     "description": "복잡한 문제를 명료한 서비스로 만드는 백엔드 개발자 김 아무개의 이력서"
@@ -8,6 +8,10 @@
   "profile": {
     "name": "김 아무개",
     "headline": "Backend Engineer",
+    "image": {
+      "url": "https://example.com/image",
+      "visibility": "n" // y: 표시, n: 숨김
+    },
     "email": "seoyun@example.com",
     "location": "서울, 대한민국",
     "links": [
