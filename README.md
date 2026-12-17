@@ -19,7 +19,7 @@ npm run build
 다른 설정 파일로 빌드하려면:
 
 ```sh
-npm run build -- --config ./examples/resume.json
+npm run build -- --config ./my-resume.json
 ```
 
 ### 설정

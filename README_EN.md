@@ -19,7 +19,7 @@ The default configuration is `resume.json`, and the build writes `dist/index.htm
 To build from another configuration file:
 
 ```sh
-npm run build -- --config ./examples/resume.json
+npm run build -- --config ./my-resume.json
 ```
 
 ## Configuration
