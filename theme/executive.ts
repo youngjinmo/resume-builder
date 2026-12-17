@@ -48,35 +48,13 @@ body {
   color: #f7f9fc;
 }
 
-.resume-layout--executive .sidebar-section {
-  width: 100%;
-  margin-top: 8px;
-}
-
-.resume-layout--executive .sidebar-section > h2 {
-  margin: 0 0 16px;
-  color: #fff;
-  font-size: 19px;
-}
-
-.resume-layout--executive .skill-groups {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-}
-
 .resume-layout--executive .skill-group h3 {
-  color: #dce4ef;
-  font-size: 14px;
-}
-
-.resume-layout--executive .skill-list {
-  gap: 6px;
+  color: #273e5b;
 }
 
 .resume-layout--executive .skill-list li {
-  padding: 2px 0;
-  color: #fff;
-  font-size: 14px;
+  color: #273e5b;
+  background: #edf2f8;
 }
 
 .resume-layout--executive .resume-main {

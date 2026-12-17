@@ -202,10 +202,51 @@ async function validatePhotoAsset(
   return { sourcePath, relativePath: photoPath };
 }
 
+function stripLineComments(json: string): string {
+  let result = '';
+  let inString = false;
+  let escaped = false;
+  let inComment = false;
+
+  for (let index = 0; index < json.length; index += 1) {
+    const char = json[index];
+    if (inComment) {
+      if (char === '\n' || char === '\r') {
+        inComment = false;
+        result += char;
+      } else {
+        result += ' ';
+      }
+      continue;
+    }
+    if (inString) {
+      result += char;
+      if (escaped) {
+        escaped = false;
+      } else if (char === '\\') {
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+    } else if (char === '/' && json[index + 1] === '/') {
+      inComment = true;
+      result += '  ';
+      index += 1;
+      continue;
+    }
+    result += char;
+  }
+  return result;
+}
+
 function parseResumeJson(configPath: string, json: string): Resume {
   let input: unknown;
   try {
-    input = JSON.parse(json) as unknown;
+    input = JSON.parse(stripLineComments(json)) as unknown;
   } catch (error) {
     let detail = 'JSON 문법을 확인해 주세요.';
     if (error instanceof Error) {

@@ -72,6 +72,30 @@ describe('buildResume', () => {
     });
   });
 
+  it('설정 파일의 줄 주석은 제외하고 문자열 안의 //는 유지해 빌드한다', async () => {
+    await withTempDirectory(async (directory) => {
+      const configPath = path.join(directory, 'resume.json');
+      await writeFile(configPath, [
+        '{',
+        '  // 이 줄은 설정에서 제외한다.',
+        '  "theme": "minimal", // 항목 뒤 주석도 제외한다.',
+        '  "profile": {',
+        '    "name": "홍길동 // 개발자",',
+        '    "headline": "설명 \\"//remote\\" 포함 https://example.com/a//b"',
+        '  }',
+        '}',
+      ].join('\n'));
+      const outputDirectory = path.join(directory, 'dist');
+
+      await buildResume(configPath, outputDirectory);
+
+      const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+      assert.match(html, /홍길동 \/\/ 개발자/);
+      assert.match(html, /\/\/remote/);
+      assert.match(html, /https:\/\/example\.com\/a\/\/b/);
+    });
+  });
+
   it('모든 테마를 각각 빌드하면 선택한 테마와 레이아웃 클래스가 결과에 반영된다', async () => {
     await withTempDirectory(async (directory) => {
       for (const theme of themeNames) {
@@ -89,6 +113,111 @@ describe('buildResume', () => {
         assert.ok(html.includes(`resume-layout--${theme}`));
         assert.ok(css.length > 0, `${theme} 테마 CSS가 생성되어야 함`);
         assert.ok(css.includes(`.resume-layout--${theme}`), `${theme} 테마 레이아웃 CSS가 포함되어야 함`);
+      }
+    });
+  });
+
+  it('주어진 섹션 순서를 모든 테마로 빌드하면 빈 섹션을 건너뛰고 발표 우선 별칭을 한 번 표시한다', async () => {
+    await withTempDirectory(async (directory) => {
+      for (const theme of themeNames) {
+        const configPath = await writeConfig(directory, {
+          theme,
+          locale: 'ko',
+          meta: { title: '정렬 테스트' },
+          profile: { name: '홍길동', headline: '개발자' },
+          skills: [{ category: 'Backend', items: ['Node.js'] }],
+          summary: '소개 본문',
+          education: [],
+          experience: [{ company: 'Example', role: 'Engineer', startDate: '2024-01' }],
+          speech: [{ title: '기본 발표', description: '이 항목을 표시' }],
+          talks: [{ title: '대체 발표', description: '이 항목은 표시하지 않음' }],
+        });
+        const outputDirectory = path.join(directory, `dist-order-${theme}`);
+
+        await buildResume(configPath, outputDirectory);
+
+        const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+        const headings = [...html.matchAll(/<h2\b[^>]*>([^<]*)<\/h2>/g)].map((match) => match[1]);
+        assert.deepEqual(headings, ['기술', '소개', '경력', '발표'], `${theme} 테마의 섹션 순서`);
+        assert.match(html, /기본 발표/);
+        assert.doesNotMatch(html, /대체 발표/);
+        assert.equal((html.match(/<h2\b/g) ?? []).length, 4, `${theme} 테마에서 빈 섹션과 별칭 중복을 생략해야 함`);
+      }
+    });
+  });
+
+  it('모든 지원 섹션과 중간의 고정 필드를 빌드하면 summary를 포함해 입력 순서를 따른다', async () => {
+    await withTempDirectory(async (directory) => {
+      for (const theme of themeNames) {
+        const configPath = await writeConfig(directory, {
+          theme,
+          skills: [{ category: 'Backend', items: ['Node.js'] }],
+          locale: 'ko',
+          projects: [{ name: 'Project' }],
+          meta: { title: '정렬 테스트' },
+          languages: [{ name: '한국어' }],
+          profile: { name: '홍길동', headline: '개발자' },
+          experience: [{ company: 'Example', role: 'Engineer', startDate: '2024-01' }],
+          awards: [{ name: 'Award' }],
+          education: [{ institution: 'University' }],
+          openSource: [{ name: 'Open Source' }],
+          certifications: [{ name: 'Certificate' }],
+          publications: [{ title: 'Publication' }],
+          talks: [{ title: 'Talk' }],
+          summary: '소개 본문',
+        });
+        const outputDirectory = path.join(directory, `dist-all-order-${theme}`);
+
+        await buildResume(configPath, outputDirectory);
+
+        const html = await readFile(path.join(outputDirectory, 'index.html'), 'utf8');
+        const headings = [...html.matchAll(/<h2\b[^>]*>([^<]*)<\/h2>/g)].map((match) => match[1]);
+        assert.deepEqual(
+          headings,
+          ['기술', '프로젝트', '언어', '경력', '수상', '학력', '오픈소스', '자격증', '글', '발표', '소개'],
+          `${theme} 테마에서 summary는 마지막이며 섹션 순서는 설정 순서여야 함`,
+        );
+      }
+    });
+  });
+
+  it('talks만 지정하면 해당 위치에 발표를 표시하고 speech가 있으면 speech 위치를 따른다', async () => {
+    await withTempDirectory(async (directory) => {
+      for (const theme of themeNames) {
+        const talksOnlyConfig = await writeConfig(directory, {
+          theme,
+          profile: { name: '홍길동', headline: '개발자' },
+          talks: [{ title: 'Talks only' }],
+          skills: [{ category: 'Backend', items: ['Node.js'] }],
+          summary: '소개 본문',
+        });
+        const talksOnlyOutput = path.join(directory, `dist-talks-${theme}`);
+        await buildResume(talksOnlyConfig, talksOnlyOutput);
+        const talksOnlyHtml = await readFile(path.join(talksOnlyOutput, 'index.html'), 'utf8');
+        assert.deepEqual(
+          [...talksOnlyHtml.matchAll(/<h2\b[^>]*>([^<]*)<\/h2>/g)].map((match) => match[1]),
+          ['발표', '기술', '소개'],
+          `${theme} 테마에서 talks 단독 설정의 위치`,
+        );
+
+        const speechPriorityConfig = await writeConfig(directory, {
+          theme,
+          profile: { name: '홍길동', headline: '개발자' },
+          talks: [{ title: 'Ignored talks alias' }],
+          skills: [{ category: 'Backend', items: ['Node.js'] }],
+          speech: [{ title: 'Selected speech' }],
+          summary: '소개 본문',
+        });
+        const speechPriorityOutput = path.join(directory, `dist-speech-${theme}`);
+        await buildResume(speechPriorityConfig, speechPriorityOutput);
+        const speechPriorityHtml = await readFile(path.join(speechPriorityOutput, 'index.html'), 'utf8');
+        assert.deepEqual(
+          [...speechPriorityHtml.matchAll(/<h2\b[^>]*>([^<]*)<\/h2>/g)].map((match) => match[1]),
+          ['기술', '발표', '소개'],
+          `${theme} 테마에서 speech가 우선하는 위치`,
+        );
+        assert.match(speechPriorityHtml, /Selected speech/);
+        assert.doesNotMatch(speechPriorityHtml, /Ignored talks alias/);
       }
     });
   });

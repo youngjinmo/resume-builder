@@ -24,7 +24,7 @@ npm run build -- --config ./examples/resume.json
 
 ## Configuration
 
-Set `theme`, `profile.name`, and `profile.headline` in `resume.json`. Set `locale` to `ko` (default) or `en` for section labels and status text; resume content you provide is not translated automatically. See [resume.json](resume.json) for the full example and fields, and [src/types.ts](src/types.ts) for the type definitions.
+Set `theme`, `profile.name`, and `profile.headline` in `resume.json`. Set `locale` to `ko` (default) or `en` for section labels and status text; resume content you provide is not translated automatically. Resume sections appear in the order they are written in JSON. See [resume.json](resume.json) for the full example and fields, and [src/types.ts](src/types.ts) for the type definitions.
 
 ## Themes
 
@@ -36,7 +36,7 @@ Set `theme` in `resume.json` to one of the names below and run `npm run build` a
 | `letterpress` | A traditional CV with a centered header and serif headings |
 | `ledger` | A charcoal background with dates in a separate column beside each entry. Prints on white |
 | `minimal` | A single column with subtle dividers |
-| `executive` | A navy sidebar for contact details and skills |
+| `executive` | A navy sidebar for the profile and contact details |
 | `studio` | A career timeline and project cards |
 | `editorial` | A warm paper background with section headings in the left margin |
 | `prism` | A dark geometric header with teal accents |

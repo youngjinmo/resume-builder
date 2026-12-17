@@ -90,12 +90,8 @@ export function renderResume(resume: Resume): string {
   const title = getPageTitle(resume);
   const description = getPageDescription(resume);
   const isExecutive = resume.theme === "executive";
-  let sidebarSkills = "";
-  if (isExecutive) {
-    sidebarSkills = renderSkills(resume.skills, copy, "sidebar-section");
-  }
-  const profile = renderProfile(resume.profile, copy, isExecutive, sidebarSkills);
-  const mainContent = renderMainContent(resume, copy, isExecutive);
+  const profile = renderProfile(resume.profile, copy, isExecutive);
+  const mainContent = renderMainContent(resume, copy);
   const layoutClass = getLayoutClass(resume.theme);
   const layout = `<div class="resume-layout ${layoutClass}">${profile}<main id="main" class="resume-main">${mainContent}</main></div>`;
 
@@ -147,7 +143,6 @@ function renderProfile(
   profile: ResumeProfile,
   copy: ResumeCopy,
   isExecutive: boolean,
-  sidebarSkills: string,
 ): string {
   const profileClass = getProfileClass(isExecutive);
   const photo = renderPhoto(profile);
@@ -167,7 +162,6 @@ function renderProfile(
       ${renderProfileLocation(profile.location)}
     </div>
     ${contacts}
-    ${sidebarSkills}
   </${wrapperTag}>`;
 }
 
@@ -225,22 +219,26 @@ function renderProfileLink(link: ResumeLink): string {
   return renderLink(link.label, link.url, "contact-link", true);
 }
 
-function renderMainContent(resume: Resume, copy: ResumeCopy, isExecutive: boolean): string {
-  const sections = [
-    renderSummary(resume.summary, copy),
-    renderExperience(resume.experience, copy, resume.locale),
-    renderProjects(resume.projects, copy, resume.locale),
-    renderOptionalSkills(resume.skills, copy, isExecutive),
-    renderEducation(resume.education, copy, resume.locale),
-    renderCertifications(resume.certifications, copy, resume.locale),
-    renderAwards(resume.awards, copy, resume.locale),
-    renderLanguages(resume.languages, copy),
-    renderOpenSource(resume.openSource, copy),
-    renderPublications(resume.publications, copy, resume.locale),
-    renderTalks(resume.speech ?? resume.talks, copy, resume.locale),
-  ];
-
-  return sections.join("");
+function renderMainContent(resume: Resume, copy: ResumeCopy): string {
+  const sections: Record<string, () => string> = {
+    summary: () => renderSummary(resume.summary, copy),
+    experience: () => renderExperience(resume.experience, copy, resume.locale),
+    projects: () => renderProjects(resume.projects, copy, resume.locale),
+    skills: () => renderSkills(resume.skills, copy, ""),
+    education: () => renderEducation(resume.education, copy, resume.locale),
+    certifications: () => renderCertifications(resume.certifications, copy, resume.locale),
+    awards: () => renderAwards(resume.awards, copy, resume.locale),
+    languages: () => renderLanguages(resume.languages, copy),
+    openSource: () => renderOpenSource(resume.openSource, copy),
+    publications: () => renderPublications(resume.publications, copy, resume.locale),
+    speech: () => renderTalks(resume.speech, copy, resume.locale),
+    talks: () => renderTalks(resume.talks, copy, resume.locale),
+  };
+  return Object.keys(resume).map((key) => {
+    if (key === "talks" && resume.speech !== undefined) return "";
+    if (!Object.hasOwn(sections, key)) return "";
+    return sections[key]?.() ?? "";
+  }).join("");
 }
 
 function renderSummary(summary: string | undefined, copy: ResumeCopy): string {
@@ -306,17 +304,6 @@ function renderProjectEntry(entry: ProjectEntry, copy: ResumeCopy, locale: Local
     <div class="entry-heading"><h3>${escapeHtml(entry.name)}</h3>${date}</div>
     ${role}${description}${highlights}${technologies}${links}
   </article>`;
-}
-
-function renderOptionalSkills(
-  skills: SkillGroup[] | undefined,
-  copy: ResumeCopy,
-  isExecutive: boolean,
-): string {
-  if (isExecutive) {
-    return "";
-  }
-  return renderSkills(skills, copy, "");
 }
 
 function renderSkills(

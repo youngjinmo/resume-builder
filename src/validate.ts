@@ -470,5 +470,15 @@ export function validateResume(input: unknown): Resume {
   } else {
     addOptionalField(resume, 'talks', readOptionalArray(record, 'talks', 'talks', readTalk));
   }
-  return resume;
+  const ordered: Resume = { theme, locale, profile };
+  if (resume.meta !== undefined) {
+    ordered.meta = resume.meta;
+  }
+  for (const key of Object.keys(record)) {
+    if (key === 'theme' || key === 'locale' || key === 'profile' || key === 'meta') continue;
+    if (Object.hasOwn(resume, key)) {
+      Object.assign(ordered, { [key]: resume[key as keyof Resume] });
+    }
+  }
+  return ordered;
 }
