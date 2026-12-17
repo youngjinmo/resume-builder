@@ -403,7 +403,17 @@ function readTalk(value: unknown, field: string): TalkEntry {
   const entry: TalkEntry = {
     title: readRequiredString(record, 'title', `${field}.title`),
   };
-  addOptionalField(entry, 'date', readOptionalDate(record, 'date', `${field}.date`));
+  const date = readOptionalString(record, 'date', `${field}.date`);
+  if (date !== undefined) {
+    if (/^\d{4}$/.test(date)) {
+      addOptionalField(entry, 'date', date);
+    } else {
+      if (!/^\d{4}-\d{2}$/.test(date)) {
+        fail(`${field}.date`, 'YYYY 또는 YYYY-MM 형식이어야 합니다.');
+      }
+      addOptionalField(entry, 'date', validateYearMonth(date, `${field}.date`));
+    }
+  }
   addOptionalField(entry, 'url', readOptionalUrl(record, 'url', `${field}.url`));
   addOptionalField(
     entry,

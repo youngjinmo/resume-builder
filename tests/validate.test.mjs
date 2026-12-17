@@ -118,6 +118,22 @@ describe('validateResume', () => {
     );
   });
 
+  it('주어진 발표 날짜가 YYYY 또는 YYYY-MM 형식이면 검증 결과에 유지한다', () => {
+    const resume = validateResume({
+      theme: 'minimal',
+      profile: { name: '홍길동', headline: '개발자' },
+      speech: [
+        { title: '연간 발표', date: '2024' },
+        { title: '월별 발표', date: '2024-05' },
+      ],
+    });
+
+    assert.deepEqual(
+      resume.speech?.map(({ date }) => date),
+      ['2024', '2024-05'],
+    );
+  });
+
   it('주어진 projects 항목에서 필수 이름이 누락되면 오류를 던진다', () => {
     assert.throws(() =>
       validateResume({

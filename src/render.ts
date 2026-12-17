@@ -611,6 +611,9 @@ function formatDate(date: string | undefined, locale: Locale): string {
   if (!date) {
     return "";
   }
+  if (/^\d{4}$/.test(date)) {
+    return date;
+  }
   if (locale === "ko") {
     return date.replace("-", ".");
   }

@@ -122,6 +122,14 @@ describe('renderResume', () => {
     assert.doesNotMatch(html, /재직 중/);
   });
 
+  it('주어진 YYYY 형식 발표 날짜를 렌더링하면 연도만 표시한다', () => {
+    const html = renderResume(
+      minimalResume({ speech: [{ title: '연간 발표', date: '2024' }] }),
+    );
+
+    assert.match(html, /<time datetime="2024">2024<\/time>/);
+  });
+
   it('주어진 전체 예제 이력서를 렌더링하면 모든 섹션의 대표 정보와 소개 본문을 표시한다', async () => {
     const example = {
       "theme": "minimal",
