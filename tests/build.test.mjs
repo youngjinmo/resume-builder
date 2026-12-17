@@ -34,6 +34,8 @@ const brandLinks = [
   ['Pinterest', 'pinterest'],
   ['Instagram', 'INSTAGRAM'],
   ['X', 'x'],
+  ['Medium', 'MEDIUM'],
+  ['HashNode', 'hashnode'],
 ];
 
 function getAnchorForUrl(html, url) {
@@ -221,7 +223,7 @@ describe('buildResume', () => {
     });
   });
 
-  it('여섯 소셜 링크를 모든 테마에서 빌드하면 라벨 왼쪽에 구별되는 로고를 표시한다', async () => {
+  it('소셜 링크를 모든 테마에서 빌드하면 라벨 왼쪽에 구별되는 로고를 표시한다', async () => {
     await withTempDirectory(async (directory) => {
       for (const theme of themeNames) {
         const profileLinks = brandLinks.map(([label]) => ({ label, url: `https://example.com/profile/${label.toLowerCase()}` }));
@@ -250,7 +252,7 @@ describe('buildResume', () => {
           assert.equal(projectPath, profilePath, `${theme} 테마에서 ${projectLabel} 별칭이 같은 로고를 사용해야 함`);
           return profilePath;
         });
-        assert.equal(new Set(logoPaths).size, brandLinks.length, `${theme} 테마에서 여섯 브랜드 로고가 서로 달라야 함`);
+        assert.equal(new Set(logoPaths).size, brandLinks.length, `${theme} 테마에서 각 브랜드 로고가 서로 달라야 함`);
 
         for (const [label, url] of [['Portfolio', 'https://github.com/example'], ['Videos', 'https://youtube.com/@example']]) {
           const content = getAnchorForUrl(html, url);

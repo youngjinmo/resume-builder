@@ -44,6 +44,8 @@ npm run build -- --help
 
 Optionally, set page metadata with `meta.title` and `meta.description`. The `profile` object can also include `email`, `location`, `image`, `photo`, and `links`. Links use the form `{ "label": "GitHub", "url": "https://github.com/example" }` and support HTTP, HTTPS, or `mailto:` URLs.
 
+In `profile.links` and `projects[].links`, every theme shows a logo before the link text when `label` matches GitHub, LinkedIn, YouTube, Pinterest, Instagram, X, Medium, or Hashnode. Matching ignores case and the link text keeps your original capitalization.
+
 Resume sections appear in the order they are written in JSON. Omitted or empty sections are not displayed.
 
 | Field | Content | Required fields in each array item |

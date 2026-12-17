@@ -46,6 +46,8 @@ npm run build -- --help
 
 선택 사항인 `meta.title`과 `meta.description`으로 페이지 메타데이터를 설정할 수 있습니다. `profile`에는 `email`, `location`, `image`, `photo`, `links`를 추가할 수 있습니다. 링크는 `{ "label": "GitHub", "url": "https://github.com/example" }` 형태이며 URL은 HTTP, HTTPS 또는 `mailto:`를 지원합니다.
 
+`profile.links`와 `projects[].links`에서 `label`이 GitHub, LinkedIn, YouTube, Pinterest, Instagram, X, Medium, Hashnode 중 하나면 모든 테마에서 링크 왼쪽에 로고가 표시됩니다. 로고를 찾을 때는 대소문자를 구분하지 않으며, 링크에는 입력한 표기를 그대로 사용합니다.
+
 이력서 섹션은 JSON에 작성한 순서대로 표시되며, 생략하거나 비워 둔 섹션은 표시되지 않습니다.
 
 | 필드 | 내용 | 배열 항목의 필수 필드 |
